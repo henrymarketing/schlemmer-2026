@@ -1,5 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+// Field names are the contract with api/contact.ts — do not rename.
+const categories = [
+  { id: 'Authentication', label: 'Authentication Application' },
+  { id: 'Reproduction-Publication', label: 'Reproduction, Publication Application' },
+  { id: 'Provenance-Research', label: 'Provenance Research' },
+  { id: 'Art-Market', label: 'Art Market' },
+  { id: 'Academia', label: 'Academia' },
+  { id: 'Media', label: 'Media' },
+  { id: 'Trademark-Request', label: 'Trademark Request' },
+];
 ---
 
 <Layout
@@ -7,405 +18,740 @@ import Layout from '../layouts/Layout.astro';
   description="Authentication of works by Oskar Schlemmer — Application Form."
   currentPath="/authentication"
 >
-  <main class="auth-page">
-    <div class="auth-page__inner">
+  <main class="page auth">
+    <div class="page__inner">
+      <header class="auth__head">
+        <p class="auth__kicker">Application form</p>
+        <h1 class="auth__title">Authentication of Works by Oskar Schlemmer</h1>
+        <p class="auth__lead">
+          <strong>Invitation to collectors, auction houses, art dealers, art historians and museums.</strong>
+          Call for information on works of art, photographs and documents by Oskar Schlemmer that have not yet been
+          registered.
+        </p>
+      </header>
 
-      <h1 class="auth-page__title">
-        Authentication of Works<br>by Oskar Schlemmer
-      </h1>
-      <p class="auth-page__subtitle">Application Form</p>
-
-      <div class="auth-page__rule"></div>
-
-      <p class="auth-page__lead">
-        <strong>Invitation to collectors, auction houses, art dealers, art historians and museums</strong>
-      </p>
-      <p class="auth-page__lead">
-        Call for information on works of art, photographs and documents by Oskar Schlemmer
-        that have not yet been registered.
-      </p>
-
-      <div class="auth-page__rule"></div>
-
-      <div id="auth-success" class="auth-success" hidden>
-        <p>Thank you — your enquiry has been received. We will be in touch.</p>
-      </div>
-      <div id="auth-error" class="auth-error" hidden>
-        <p>Something went wrong. Please try again or email us directly.</p>
-      </div>
-
-      <form class="auth-form" id="auth-form" method="post" action="/api/contact" novalidate>
-
-        <div class="auth-form__row">
-          <div class="auth-form__field">
-            <label class="form-label" for="First-Name">First Name *</label>
-            <input class="form-input" type="text" id="First-Name" name="First-Name" maxlength="256" required />
+      <div class="auth__grid">
+        <div class="auth__main">
+          <div id="auth-success" class="auth-done" role="status" tabindex="-1" hidden>
+            <p class="auth-done__kicker">Received</p>
+            <p class="auth-done__text">Thank you — your enquiry has been received. We will be in touch.</p>
           </div>
-          <div class="auth-form__field">
-            <label class="form-label" for="Last-Name">Last Name *</label>
-            <input class="form-input" type="text" id="Last-Name" name="Last-Name" maxlength="256" required />
-          </div>
+
+          <form class="auth-form" id="auth-form" method="post" action="/api/contact" novalidate aria-labelledby="form-h">
+            <h2 class="visually-hidden" id="form-h">Application form</h2>
+            <p class="auth-form__req">Fields marked <span aria-hidden="true">*</span> are required.</p>
+
+            <fieldset class="group">
+              <legend class="group__legend"><span class="group__no num">01</span> Your details</legend>
+              <div class="row">
+                <div class="field">
+                  <label for="First-Name">First name <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="First-Name" name="First-Name" maxlength="256" required autocomplete="given-name" data-error="First-Name-err" />
+                  <p class="field__error" id="First-Name-err"></p>
+                </div>
+                <div class="field">
+                  <label for="Last-Name">Last name <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="Last-Name" name="Last-Name" maxlength="256" required autocomplete="family-name" data-error="Last-Name-err" />
+                  <p class="field__error" id="Last-Name-err"></p>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="Email">Email <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="email"
+                    id="Email"
+                    name="Email"
+                    maxlength="256"
+                    required
+                    autocomplete="email"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
+                    data-error="Email-err"
+                  />
+                  <p class="field__error" id="Email-err"></p>
+                </div>
+                <div class="field">
+                  <label for="Telephone">Telephone <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="tel"
+                    id="Telephone"
+                    name="Telephone-Contact-including-country-code"
+                    maxlength="256"
+                    required
+                    autocomplete="tel"
+                    aria-describedby="Telephone-hint"
+                    data-error="Telephone-err"
+                  />
+                  <p class="field__hint" id="Telephone-hint">Including country code, e.g. +41 …</p>
+                  <p class="field__error" id="Telephone-err"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend class="group__legend"><span class="group__no num">02</span> Address</legend>
+              <div class="field">
+                <label for="Institution">Institution <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="Institution" name="Institution" maxlength="256" required autocomplete="organization" data-error="Institution-err" />
+                <p class="field__error" id="Institution-err"></p>
+              </div>
+              <div class="field">
+                <label for="Street">Street <span class="req" aria-hidden="true">*</span></label>
+                <input type="text" id="Street" name="Street" maxlength="256" required autocomplete="address-line1" data-error="Street-err" />
+                <p class="field__error" id="Street-err"></p>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="City">City and zip code <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="City" name="City-and-Zip-code" maxlength="256" required autocomplete="address-level2" data-error="City-err" />
+                  <p class="field__error" id="City-err"></p>
+                </div>
+                <div class="field">
+                  <label for="Country">Country <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="Country" name="Country" maxlength="256" required autocomplete="country-name" data-error="Country-err" />
+                  <p class="field__error" id="Country-err"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend class="group__legend"><span class="group__no num">03</span> The work</legend>
+              <div class="row">
+                <div class="field">
+                  <label for="Reference">Reference</label>
+                  <input type="text" id="Reference" name="Reference" maxlength="256" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="Website">Website</label>
+                  <input
+                    type="url"
+                    id="Website"
+                    name="Website"
+                    maxlength="256"
+                    autocomplete="url"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="https://"
+                    data-error="Website-err"
+                  />
+                  <p class="field__error" id="Website-err"></p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="File-Transfer-Link">File transfer link</label>
+                <p class="field__hint" id="File-hint">
+                  To share images or documents, upload them at
+                  <a href="https://www.swisstransfer.com/en" target="_blank" rel="noopener noreferrer">SwissTransfer.com</a> —
+                  set expiry to 7 days, then paste the link here.
+                </p>
+                <input
+                  type="url"
+                  id="File-Transfer-Link"
+                  name="File-Transfer-Link"
+                  maxlength="512"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="https://www.swisstransfer.com/d/…"
+                  aria-describedby="File-hint"
+                  data-error="File-err"
+                />
+                <p class="field__error" id="File-err"></p>
+              </div>
+              <div class="field">
+                <label for="Request">Type of request <span class="req" aria-hidden="true">*</span></label>
+                <p class="field__hint" id="Request-hint">Substantiation of your information, details or enquiry.</p>
+                <textarea id="Request" name="Request" maxlength="5000" rows="7" required aria-describedby="Request-hint Request-count" data-error="Request-err"></textarea>
+                <div class="field__foot">
+                  <p class="field__error" id="Request-err"></p>
+                  <p class="field__count num" id="Request-count"><span data-count>0</span> / 5000</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend class="group__legend"><span class="group__no num">04</span> Request category <span class="group__note">select all that apply</span></legend>
+              <div class="chips">
+                {categories.map(({ id, label }) => (
+                  <label class="chipcheck">
+                    <input type="checkbox" id={id} name={id} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="declare">
+              <label class="declare__label">
+                <input class="form-checkbox" type="checkbox" id="Declaration" name="Decleration-correct-info" required data-error="Declaration-err" />
+                <span>I declare the information provided is correct. <span class="req" aria-hidden="true">*</span></span>
+              </label>
+              <p class="field__error" id="Declaration-err"></p>
+            </div>
+
+            <!-- honeypot: hidden from real users, bots fill it in -->
+            <div class="auth-form__hp" aria-hidden="true">
+              <label for="_hp">Leave this blank</label>
+              <input type="text" id="_hp" name="_hp" tabindex="-1" autocomplete="off" />
+            </div>
+            <!-- timestamp set on load by script below -->
+            <input type="hidden" name="_t" id="_t" />
+
+            <div class="submit">
+              <button type="submit" class="submit__btn" id="auth-submit">Submit application <span aria-hidden="true">→</span></button>
+              <p id="auth-error" class="submit__error" role="alert" hidden>
+                Something went wrong. Please try again or email us directly.
+              </p>
+            </div>
+          </form>
         </div>
 
-        <div class="auth-form__row">
-          <div class="auth-form__field">
-            <label class="form-label" for="Email">Email *</label>
-            <input class="form-input" type="email" id="Email" name="Email" maxlength="256" required />
-          </div>
-          <div class="auth-form__field">
-            <label class="form-label" for="Telephone">Telephone <span class="auth-form__note">(including country code) *</span></label>
-            <input class="form-input" type="tel" id="Telephone" name="Telephone-Contact-including-country-code" maxlength="256" required />
-          </div>
-        </div>
-
-        <div class="auth-form__row">
-          <div class="auth-form__field">
-            <label class="form-label" for="Institution">Institution *</label>
-            <input class="form-input" type="text" id="Institution" name="Institution" maxlength="256" required />
-          </div>
-          <div class="auth-form__field">
-            <label class="form-label" for="Street">Street *</label>
-            <input class="form-input" type="text" id="Street" name="Street" maxlength="256" required />
-          </div>
-        </div>
-
-        <div class="auth-form__field">
-          <label class="form-label" for="City">City and Zip code *</label>
-          <input class="form-input" type="text" id="City" name="City-and-Zip-code" maxlength="256" required />
-        </div>
-
-        <div class="auth-form__field">
-          <label class="form-label" for="Country">Country *</label>
-          <input class="form-input" type="text" id="Country" name="Country" maxlength="256" required />
-        </div>
-
-        <div class="auth-form__field">
-          <label class="form-label" for="Reference">Reference</label>
-          <input class="form-input" type="text" id="Reference" name="Reference" maxlength="256" />
-        </div>
-
-        <div class="auth-form__field">
-          <label class="form-label" for="Website">Website</label>
-          <input class="form-input" type="url" id="Website" name="Website" maxlength="256" />
-        </div>
-
-        <div class="auth-form__field">
-          <label class="form-label" for="File-Transfer-Link">
-            File Transfer Link <span class="auth-form__note">(optional)</span>
-          </label>
-          <p class="auth-form__hint">
-            To share images or documents, upload them at
-            <a href="https://www.swisstransfer.com/en" target="_blank" rel="noopener noreferrer" class="auth-form__hint-link">SwissTransfer.com</a>
-            — set expiry to 7 days, then paste the link here.
+        <aside class="auth__aside" aria-label="Before you begin">
+          <details class="notes" open data-notes>
+          <summary class="auth__aside-title">Before you begin</summary>
+          <div class="notes__body">
+          <p>
+            Please fill in the form with complete and detailed information. All entries marked with a star (*) are
+            mandatory. Forms that are incomplete, with mandatory information not filled in, cannot be considered and
+            will not be followed up.
           </p>
-          <input
-            class="form-input"
-            type="url"
-            id="File-Transfer-Link"
-            name="File-Transfer-Link"
-            maxlength="512"
-            placeholder="https://www.swisstransfer.com/d/…"
-          />
-        </div>
-
-        <div class="auth-form__field">
-          <label class="form-label" for="Request">Type of Request *</label>
-          <textarea
-            class="form-input auth-form__textarea"
-            id="Request"
-            name="Request"
-            maxlength="5000"
-            placeholder="Substantiation of your information, details or enquiry"
-            required
-          ></textarea>
-        </div>
-
-        <div class="auth-form__rule"></div>
-
-        <p class="auth-form__section-label">Request category (select all that apply)</p>
-
-        <div class="auth-form__checks">
-          {[
-            { id: 'Authentication', label: 'Authentication Application' },
-            { id: 'Reproduction-Publication', label: 'Reproduction, Publication Application' },
-            { id: 'Provenance-Research', label: 'Provenance Research' },
-            { id: 'Art-Market', label: 'Art Market' },
-            { id: 'Academia', label: 'Academia' },
-            { id: 'Media', label: 'Media' },
-            { id: 'Trademark-Request', label: 'Trademark Request' },
-          ].map(({ id, label }) => (
-            <label class="auth-form__check-label">
-              <input class="form-checkbox" type="checkbox" id={id} name={id} />
-              <span>{label}</span>
-            </label>
-          ))}
-        </div>
-
-        <div class="auth-form__rule"></div>
-
-        <label class="auth-form__check-label auth-form__declaration">
-          <input class="form-checkbox" type="checkbox" id="Declaration" name="Decleration-correct-info" required />
-          <span>I declare the information provided is correct. *</span>
-        </label>
-
-        <!-- honeypot: hidden from real users, bots fill it in -->
-        <div class="auth-form__hp" aria-hidden="true">
-          <label for="_hp">Leave this blank</label>
-          <input type="text" id="_hp" name="_hp" tabindex="-1" autocomplete="off" />
-        </div>
-        <!-- timestamp set on load by script below -->
-        <input type="hidden" name="_t" id="_t" />
-
-        <button type="submit" class="btn-primary auth-form__submit" id="auth-submit">Submit</button>
-
-      </form>
-
-      <script>
-        const form   = document.getElementById('auth-form') as HTMLFormElement;
-        const submit = document.getElementById('auth-submit') as HTMLButtonElement;
-        const success = document.getElementById('auth-success') as HTMLElement;
-        const errorBox = document.getElementById('auth-error') as HTMLElement;
-
-        (document.getElementById('_t') as HTMLInputElement).value = String(Date.now());
-
-        form.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          if (!form.checkValidity()) { form.reportValidity(); return; }
-
-          submit.disabled = true;
-          submit.textContent = 'Sending…';
-          errorBox.hidden = true;
-
-          try {
-            const res = await fetch('/api/contact', {
-              method: 'POST',
-              body: new FormData(form),
-            });
-            if (res.ok) {
-              form.hidden = true;
-              success.hidden = false;
-            } else {
-              errorBox.hidden = false;
-              submit.disabled = false;
-              submit.textContent = 'Submit';
-            }
-          } catch {
-            errorBox.hidden = false;
-            submit.disabled = false;
-            submit.textContent = 'Submit';
-          }
-        });
-      </script>
-
-      <div class="auth-page__rule"></div>
-
-      <div class="auth-page__block">
-        <p>
-          Please fill in the form with complete and detailed information. All entries marked with a
-          star (*) are mandatory. Forms that are incomplete, with mandatory information not filled in,
-          cannot be considered and will not be followed up.
-        </p>
-        <p>
-          Please contact us with information on previously unrecorded original works by Oskar Schlemmer
-          by filling in the form with all details available to you. Information on changes of ownership,
-          as well as information that was not correctly published in 1965 or 1979, can also be submitted.
-        </p>
-        <p>We will, of course, treat all information confidentially.</p>
-        <p>
-          Further information on Catalogues Raisonnés of artworks by Oskar Schlemmer,
-          <a href="/catalogue-raisonne" class="auth-page__link">see Oskar Schlemmer Literature</a>.
-        </p>
-        <p>
-          In the future, the internally updated catalogues raisonné will serve as an authoritative
-          source of information on Oskar Schlemmer for researchers, museums, collectors, and art
-          dealers upon request.
-        </p>
+          <p>
+            Please contact us with information on previously unrecorded original works by Oskar Schlemmer by filling in
+            the form with all details available to you. Information on changes of ownership, as well as information that
+            was not correctly published in 1965 or 1979, can also be submitted.
+          </p>
+          <p class="auth__confidential">We will, of course, treat all information confidentially.</p>
+          <p>
+            Further information on Catalogues Raisonnés of artworks by Oskar Schlemmer,
+            <a href="/catalogue-raisonne">see Oskar Schlemmer Literature</a>.
+          </p>
+          <p>
+            In the future, the internally updated catalogues raisonné will serve as an authoritative source of information
+            on Oskar Schlemmer for researchers, museums, collectors, and art dealers upon request.
+          </p>
+          </div>
+          </details>
+        </aside>
       </div>
-
     </div>
   </main>
 </Layout>
 
+<script>
+  const form = document.getElementById('auth-form') as HTMLFormElement;
+  const submit = document.getElementById('auth-submit') as HTMLButtonElement;
+  const success = document.getElementById('auth-success') as HTMLElement;
+  const errorBox = document.getElementById('auth-error') as HTMLElement;
+  const controls = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=hidden]):not(#_hp), textarea')];
+
+  (document.getElementById('_t') as HTMLInputElement).value = String(Date.now());
+
+  // Notes start collapsed on narrow screens so the form is reachable straight away
+  const notes = document.querySelector<HTMLDetailsElement>('[data-notes]');
+  if (notes && matchMedia('(max-width: 960px)').matches) notes.open = false;
+
+  /* ── Error messages: shown with :user-invalid (or after a submit attempt), mirrored to ARIA ── */
+  const messageFor = (el: HTMLInputElement | HTMLTextAreaElement) => {
+    const v = el.validity;
+    if (el.type === 'checkbox') return 'Please confirm the declaration.';
+    if (v.valueMissing) return 'Please fill in this field.';
+    if (v.typeMismatch && el.type === 'email') return 'Please enter a valid email address, e.g. name@example.com.';
+    if (v.typeMismatch && el.type === 'url') return 'Please enter a full web address, starting with https://';
+    return el.validationMessage;
+  };
+
+  const announcer = document.createElement('div');
+  announcer.setAttribute('aria-live', 'polite');
+  announcer.className = 'visually-hidden';
+  document.body.append(announcer);
+  let announceTimer: ReturnType<typeof setTimeout>;
+
+  let submitted = false;
+  const isShownInvalid = (el: Element) =>
+    el.matches(':user-invalid') || (submitted && !(el as HTMLInputElement).validity.valid);
+
+  const linkError = (el: HTMLElement, shown: boolean) => {
+    const id = el.dataset.error;
+    if (!id) return;
+    const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter((x) => x && x !== id);
+    if (shown) ids.push(id);
+    ids.length ? el.setAttribute('aria-describedby', ids.join(' ')) : el.removeAttribute('aria-describedby');
+  };
+
+  const sync = (el: HTMLInputElement | HTMLTextAreaElement, announce = false) => {
+    const err = el.dataset.error ? document.getElementById(el.dataset.error) : null;
+    const invalid = isShownInvalid(el);
+    el.setAttribute('aria-invalid', String(invalid));
+    el.closest('.field, .declare')?.classList.toggle('is-invalid', invalid);
+    if (err) err.textContent = invalid ? messageFor(el) : '';
+    linkError(el, invalid);
+    if (invalid && announce && err) {
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      const label = el.labels?.[0]?.textContent?.replace('*', '').trim();
+      announceTimer = setTimeout(() => (announcer.textContent = `${label}: ${err.textContent}`), 500);
+    }
+  };
+
+  controls.forEach((el) => {
+    sync(el);
+    el.addEventListener('blur', () => sync(el, true));
+    el.addEventListener('change', () => sync(el, el.type === 'checkbox'));
+    el.addEventListener('input', () => {
+      if (el.getAttribute('aria-invalid') === 'true') sync(el);
+    });
+  });
+
+  /* ── Character counter ── */
+  const request = document.getElementById('Request') as HTMLTextAreaElement;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const updateCount = () => {
+    count.textContent = String(request.value.length);
+    count.parentElement!.classList.toggle('is-near', request.value.length > 4500);
+  };
+  request.addEventListener('input', updateCount);
+
+  /* ── Submit ── */
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      submitted = true;
+      controls.forEach((el) => sync(el));
+      const first = controls.find((el) => !el.validity.valid);
+      first?.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.firstChild!.textContent = 'Sending… ';
+    errorBox.hidden = true;
+
+    try {
+      const res = await fetch('/api/contact', { method: 'POST', body: new FormData(form) });
+      if (!res.ok) throw new Error(String(res.status));
+      form.hidden = true;
+      success.hidden = false;
+      success.scrollIntoView({ block: 'center' });
+      success.focus();
+    } catch {
+      errorBox.hidden = false;
+      submit.disabled = false;
+      submit.removeAttribute('aria-busy');
+      submit.firstChild!.textContent = 'Submit application ';
+    }
+  });
+</script>
+
 <style>
-  .auth-page {
-    background: #000;
-    padding: 3.5rem 0 7rem;
+  /* ─── Head ─── */
+  .auth__head {
+    max-width: 48rem;
+    margin-bottom: 3.5rem;
   }
 
-  .auth-page__inner {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 0 2.5rem;
-  }
-
-  .auth-page__title {
-    font-family: "Century Gothic", "Futura", "Questrial", sans-serif;
-    font-size: 1.5rem;
-    font-weight: 400;
-    line-height: 1.4;
-    color: #fff;
-    margin: 0 0 0.5rem;
-  }
-
-  .auth-page__subtitle {
-    font-size: 0.68rem;
-    letter-spacing: 0.18em;
+  .auth__kicker {
+    margin: 0 0 1rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.35);
-    margin: 0 0 2.5rem;
+    color: var(--ink-3);
   }
 
-  .auth-page__rule,
-  .auth-form__rule {
-    height: 1px;
-    background: rgba(255, 255, 255, 0.1);
-    margin: 2rem 0;
+  .auth__title {
+    font-family: var(--font);
+    font-size: clamp(2rem, 4.6vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
   }
 
-  .auth-page__lead {
-    font-size: 0.95rem;
+  .auth__lead {
+    margin: 1.5rem 0 0;
+    max-width: var(--measure);
+    font-size: 1.02rem;
     line-height: 1.75;
-    color: rgba(255, 255, 255, 0.8);
-    margin: 0 0 1em;
+    color: var(--ink-2);
   }
 
-  .auth-page__lead strong {
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.9);
+  .auth__lead strong {
+    display: block;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
   }
 
-  .auth-page__block {
+  /* ─── Grid: form | notes ─── */
+  .auth__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 19rem);
+    justify-content: space-between;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .auth__aside {
+    position: sticky;
+    top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--ink-3);
+  }
+
+  .notes__body {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+
+  .auth__aside p {
+    margin: 0;
+  }
+
+  .auth__aside-title {
+    list-style: none;
+    cursor: pointer;
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 2.25rem;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .auth__aside-title::-webkit-details-marker {
+    display: none;
+  }
+
+  .auth__aside-title::after {
+    content: '+';
+    font-size: 1rem;
+    letter-spacing: 0;
+    transition: rotate 0.25s var(--ease);
+  }
+
+  .notes[open] .auth__aside-title::after {
+    rotate: 45deg;
+  }
+
+  .auth__confidential {
+    color: var(--ink);
+    padding-left: 0.85rem;
+    border-left: 2px solid var(--ink);
+  }
+
+  .auth__aside a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  /* ─── Form ─── */
+  .auth-form {
+    display: grid;
+    gap: 2.75rem;
+  }
+
+  .auth-form__req {
+    margin: 0 0 -1.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+
+  .group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.4rem;
+    min-width: 0;
+  }
+
+  .group__legend {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0 0 0.8rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-xs);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .group__no {
+    color: var(--ink);
+    letter-spacing: 0.04em;
+  }
+
+  .group__note {
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: var(--ink-4);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4rem 1.25rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+
+  .field label {
+    font-size: var(--text-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .req {
+    color: var(--ink);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    font: inherit;
+    font-size: max(1rem, 1em);
+    color: var(--ink);
+    background: #0d0d0d;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0;
+    padding: 0.75rem 0.85rem;
+    min-height: 3rem;
+    transition: border-color 0.2s, background-color 0.2s;
+    appearance: none;
+  }
+
+  .field textarea {
+    resize: vertical;
+    line-height: 1.6;
+    min-height: 10rem;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--ink-4);
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 0;
+    border-color: var(--ink);
+    background: #111;
+  }
+
+  .field__hint {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--ink-4);
+  }
+
+  .field__hint a {
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Errors: border + icon + text (never colour alone) */
+  .field__error {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: #ff9c8a;
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  .field__error::before {
+    content: '! ';
+    font-weight: 700;
+  }
+
+  .is-invalid input,
+  .is-invalid textarea {
+    border-color: #ff9c8a;
+  }
+
+  .field__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .field__count {
+    margin: 0 0 0 auto;
+    font-size: var(--text-xs);
+    color: var(--ink-4);
+  }
+
+  .field__count:global(.is-near) {
+    color: var(--ink);
+  }
+
+  /* ─── Category chips (real checkboxes) ─── */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .chipcheck {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+  }
+
+  .chipcheck input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .chipcheck span::before {
+    content: '+';
+    display: inline-block;
+    width: 0.8em;
+    margin-right: 0.15rem;
+  }
+
+  .chipcheck:hover {
+    color: var(--ink);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+
+  .chipcheck:has(input:checked) {
+    color: var(--bg);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .chipcheck:has(input:checked) span::before {
+    content: '✓';
+  }
+
+  .chipcheck:has(input:focus-visible) {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* ─── Declaration + submit ─── */
+  .declare {
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .declare__label {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: var(--text-md);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .declare.is-invalid .form-checkbox {
+    border-color: #ff9c8a;
+  }
+
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: -1rem;
+  }
+
+  .submit__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 3rem;
+    padding: 0.85rem 1.75rem;
+    font: inherit;
+    font-size: var(--text-sm);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--ink);
+    border: 0;
+    cursor: pointer;
+    transition: opacity 0.2s, gap 0.3s var(--ease);
+  }
+
+  .submit__btn:hover {
     gap: 1em;
   }
 
-  .auth-page__block p {
-    font-size: 0.9rem;
-    line-height: 1.8;
-    color: rgba(255, 255, 255, 0.65);
+  .submit__btn[aria-busy='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .submit__error {
     margin: 0;
+    font-size: var(--text-sm);
+    color: #ff9c8a;
   }
 
-  .auth-page__link {
-    color: rgba(255, 255, 255, 0.75);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: rgba(255, 255, 255, 0.3);
+  /* ─── Success ─── */
+  .auth-done {
+    padding: 2.5rem 2.25rem;
+    border: 1px solid var(--line-strong);
+    outline: none;
   }
 
-  .auth-page__link:hover {
-    text-decoration-color: rgba(255, 255, 255, 0.7);
-  }
-
-  /* ─── Success / error ──────────────────────── */
-  .auth-success,
-  .auth-error {
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.5rem;
-    font-size: 0.9rem;
-    line-height: 1.7;
-  }
-
-  .auth-success {
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .auth-error {
-    border: 1px solid rgba(220, 80, 80, 0.5);
-    color: rgba(220, 100, 100, 0.9);
-  }
-
-  .auth-success p,
-  .auth-error p {
-    margin: 0;
-  }
-
-  /* ─── Form ─────────────────────────────────── */
-  .auth-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .auth-form__row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-  }
-
-  .auth-form__field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .auth-form__note {
-    font-size: 0.65rem;
-    letter-spacing: 0.04em;
-    color: rgba(255, 255, 255, 0.4);
-    text-transform: none;
-    font-weight: 400;
-  }
-
-  .auth-form__hint {
-    font-size: 0.72rem;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.45);
-    margin: 0 0 0.5rem;
-  }
-
-  .auth-form__hint-link {
-    color: rgba(255, 255, 255, 0.65);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    text-decoration-color: rgba(255, 255, 255, 0.3);
-  }
-
-  .auth-form__hint-link:hover {
-    color: #fff;
-    text-decoration-color: rgba(255, 255, 255, 0.7);
-  }
-
-  .auth-form__textarea {
-    min-height: 120px;
-    resize: vertical;
-    font-family: inherit;
-    line-height: 1.6;
-  }
-
-  .auth-form__section-label {
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
+  .auth-done__kicker {
+    margin: 0 0 0.75rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.35);
+    color: var(--ink-3);
+  }
+
+  .auth-done__text {
     margin: 0;
-  }
-
-  .auth-form__checks {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .auth-form__check-label {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    cursor: pointer;
-    font-size: 0.875rem;
-    color: rgba(255, 255, 255, 0.7);
-    line-height: 1.4;
-  }
-
-  .auth-form__declaration {
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .auth-form__submit {
-    align-self: flex-start;
-    margin-top: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 300;
+    line-height: 1.5;
   }
 
   .auth-form__hp {
@@ -417,13 +763,35 @@ import Layout from '../layouts/Layout.astro';
     overflow: hidden;
   }
 
-  @media (max-width: 767px) {
-    .auth-page__inner {
-      padding: 0 1.25rem;
+  .visually-hidden,
+  :global(.visually-hidden) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 960px) {
+    .auth__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3rem;
     }
 
-    .auth-form__row {
-      grid-template-columns: 1fr;
+    .auth__aside {
+      position: static;
+      order: -1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
