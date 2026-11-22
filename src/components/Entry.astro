@@ -28,6 +28,8 @@ interface Props {
     lifespan?: string;
     died?: number | null;
     slug?: string;
+    /** Same text in several languages → English / 日本語 switcher */
+    translations?: Record<string, string>;
   };
   variant?: 'row' | 'lead' | 'memorial';
   headingLevel?: 2 | 3;
@@ -39,6 +41,8 @@ const { entry, variant = 'row', headingLevel = 3 } = Astro.props;
 
 // Lead entries with several images lay them out as an equal-height strip,
 // so each image needs its real aspect ratio (read once at build time).
+const LANG_LABELS: Record<string, string> = { en: 'English', ja: '日本語', de: 'Deutsch' };
+const langs = entry.translations ? Object.keys(entry.translations) : [];
 const strip = variant === 'lead' && entry.images.length > 1;
 const ratios = strip
   ? await Promise.all(
@@ -95,6 +99,23 @@ const linkLabel = (l: { label: string; href: string }) =>
       {entry.lifespan && <p class="entry__life num">{entry.lifespan}</p>}
     </header>
 
+    {langs.length > 1 && (
+      <div class="lang" role="group" aria-label="Language" data-lang-switch hidden>
+        {langs.map((l, i) => (
+          <button type="button" lang={l} data-lang={l} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {LANG_LABELS[l] ?? l}
+          </button>
+        ))}
+      </div>
+    )}
+
+    {langs.length > 1 ? (
+      <div class="entry__text rich">
+        {langs.map((l) => (
+          <div lang={l} data-lang-panel={l} set:html={entry.translations![l]} />
+        ))}
+      </div>
+    ) : (
     <div class="entry__text rich" data-clamp>
       {entry.metaHtml && <Fragment set:html={entry.metaHtml} />}
       {entry.bodyHtml && <Fragment set:html={entry.bodyHtml} />}
@@ -105,6 +126,7 @@ const linkLabel = (l: { label: string; href: string }) =>
         </div>
       )}
     </div>
+    )}
     <button type="button" class="more" aria-expanded="false" hidden>
       <span class="more__open">Read more</span>
       <span class="more__close">Show less</span>
@@ -155,7 +177,61 @@ const linkLabel = (l: { label: string; href: string }) =>
   )}
 </article>
 
+<script>
+  /* Language switcher: progressive — without JS both versions stay visible */
+  for (const sw of document.querySelectorAll<HTMLElement>('[data-lang-switch]')) {
+    const entry = sw.closest('.entry')!;
+    const buttons = [...sw.querySelectorAll<HTMLButtonElement>('button')];
+    const panels = [...entry.querySelectorAll<HTMLElement>('[data-lang-panel]')];
+    const show = (lang: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+      panels.forEach((p) => (p.hidden = p.dataset.langPanel !== lang));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.lang!)));
+    const preferred = navigator.languages?.map((l) => l.slice(0, 2)).find((l) => buttons.some((b) => b.dataset.lang === l));
+    show(preferred ?? buttons[0].dataset.lang!);
+    sw.hidden = false;
+  }
+</script>
+
 <style>
+  .lang {
+    display: inline-flex;
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 0.2rem;
+  }
+
+  .lang button {
+    min-height: 2rem;
+    padding: 0.25rem 0.9rem;
+    font: inherit;
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .lang button:hover {
+    color: var(--ink);
+  }
+
+  .lang button[aria-pressed='true'] {
+    color: var(--bg);
+    background: var(--ink);
+  }
+
+  [data-lang-panel][lang='ja'] {
+    line-height: 1.9;
+    word-break: normal;
+    line-break: strict;
+  }
+
   .entry {
     display: grid;
     grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 22rem);
