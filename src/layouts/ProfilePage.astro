@@ -24,9 +24,11 @@ interface Props {
   lifeLabel?: string;
   timelineTitle?: string;
   milestones?: Milestone[];
+  /** Override the portrait found in the scraped page */
+  portrait?: { src: string; srcset?: string; alt: string; caption?: string };
 }
 
-const { slug, title, description, eyebrow, subtitle, life, lifeLabel, timelineTitle, milestones } = Astro.props;
+const { slug, title, description, eyebrow, subtitle, life, lifeLabel, timelineTitle, milestones, portrait: portraitOverride } = Astro.props;
 const profile = readProfile(slug);
 const timelines = import.meta.glob('../data/timelines/*.json', { eager: true, import: 'default' });
 const timeline = timelines[`../data/timelines/${slug}.json`] as any;
@@ -34,10 +36,11 @@ const timelineYears = new Set<number>(timeline.entries.map((e: any) => e.year));
 
 // Pages without a portrait in the scrape borrow the first timeline image
 const first = timeline.entries.find((e: any) => e.image);
-const portrait = profile.portrait
+const chosen = portraitOverride ?? profile.portrait;
+const portrait = chosen
   ? {
-      ...profile.portrait,
-      ratio: await sharp(`public${decodeURIComponent(profile.portrait.src)}`)
+      ...chosen,
+      ratio: await sharp(`public${decodeURIComponent(chosen.src)}`)
         .metadata()
         .then((m) => (m.width ?? 3) / (m.height ?? 4)),
     }
