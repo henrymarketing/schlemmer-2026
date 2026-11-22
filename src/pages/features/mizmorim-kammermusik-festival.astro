@@ -1,17 +1,49 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { load } from 'cheerio';
 
-const html = readFileSync(resolve('src/data/html/mizmorim-kammermusik-festival.html'), 'utf-8');
+// Review text from the scraped page; the first four chunks are the meta lines (date, place, jubilee, "Review")
+// and the last is a copyright line — both are shown elsewhere in the layout.
+const raw = readFileSync(resolve('src/data/html/mizmorim-kammermusik-festival.html'), 'utf8').replace(/[\u200b-\u200d\ufeff]/g, '');
+const $ = load(raw, null, false);
+const paragraphs = ($('p.spce-below').html() ?? '')
+  .split(/<br>\s*<br>/)
+  .map((s) => s.replace(/&nbsp;/g, ' ').trim())
+  .filter(Boolean)
+  .slice(4)
+  .filter((p) => !p.startsWith('©'));
+
+const img = (name: string, width: number, height: number, alt: string, caption?: string) => ({
+  src: `/images/${name}.png`,
+  srcset: `/images/${name}-p-500.png 500w, /images/${name}.png ${width}w`,
+  alt,
+  width,
+  height,
+  caption,
+});
+const images = [
+  img('Mizmorim-Kammermusik-Festival-review-by-raman-schlemmer-1', 800, 644, 'C. Raman Schlemmer next to a painting by El Greco at the Kunstmuseum in Basel', 'Photo: C. Raman Schlemmer'),
+  img('Mizmorim-Kammermusik-Festival-review-by-raman-schlemmer-2024', 514, 800, 'Mizmorim Kammermusik Festival, Basel, January 2024', 'Photo: C. Raman Schlemmer'),
+  img('Mizmorim-Kammermusik-Festival-review-by-raman-schlemmer-2024-2', 522, 800, 'Mizmorim Kammermusik Festival, Basel, January 2024', 'Photo: C. Raman Schlemmer'),
+];
 ---
 
-<Layout
+<ArticleLayout
+  slug="mizmorim-kammermusik-festival"
   title="Mizmorim Kammermusik Festival"
-  description="Mizmorim Kammermusik Festival. Review Music by C. Raman Schlemmer."
-  currentPath="/features/mizmorim-kammermusik-festival"
+  description="Mizmorim Kammermusik Festival, Basel — 10-year jubilee. Review Music by C. Raman Schlemmer."
+  kicker="Review · Music"
+  heading="Mizmorim Kammermusik Festival"
+  subheading="10-year jubilee"
+  details={[
+    { label: 'Dates', value: '24 – 31 January 2024' },
+    { label: 'Place', value: 'Basel, Switzerland' },
+    { label: 'Founder', value: 'Michal Lewkowicz' },
+    { label: 'Review by', value: 'C. Raman Schlemmer' },
+  ]}
+  images={images}
 >
-  <main class="main-section schlemmer-page">
-    <div set:html={html} />
-  </main>
-</Layout>
+  {paragraphs.map((p) => <p set:html={p} />)}
+</ArticleLayout>

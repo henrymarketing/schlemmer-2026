@@ -1,69 +1,113 @@
 ---
 /**
- * Biography / work page: portrait hero with readable prose, optional extra
- * content (slot), then the native <Chronicle> timeline.
+ * Biography / work page: title block + prose beside a sticky portrait that
+ * settles in the vertical middle of the viewport, optional milestones strip,
+ * optional extra legacy content, then the native <Chronicle> timeline.
  */
 import Layout from './Layout.astro';
 import Chronicle from '../components/Chronicle.astro';
 import { readProfile } from '../lib/profile';
+import sharp from 'sharp';
+
+export interface Milestone {
+  year: number;
+  label: string;
+}
 
 interface Props {
   slug: string;
   title: string;
   description: string;
-  eyebrow: string;
+  eyebrow?: string;
+  subtitle?: string;
   life?: [number, number];
   lifeLabel?: string;
   timelineTitle?: string;
+  milestones?: Milestone[];
 }
 
-const { slug, title, description, eyebrow, life, lifeLabel, timelineTitle } = Astro.props;
+const { slug, title, description, eyebrow, subtitle, life, lifeLabel, timelineTitle, milestones } = Astro.props;
 const profile = readProfile(slug);
 const timelines = import.meta.glob('../data/timelines/*.json', { eager: true, import: 'default' });
 const timeline = timelines[`../data/timelines/${slug}.json`] as any;
+const timelineYears = new Set<number>(timeline.entries.map((e: any) => e.year));
 
 // Pages without a portrait in the scrape borrow the first timeline image
 const first = timeline.entries.find((e: any) => e.image);
-const portrait =
-  profile.portrait ??
-  (first && {
-    src: `${first.image.base}-1200.webp`,
-    srcset: [640, 1200, 1800].map((w) => `${first.image.base}-${w}.webp ${w}w`).join(', '),
-    alt: first.image.alt,
-    caption: first.headline.replace(/<br>/g, ' — ').replace(/<[^>]+>/g, ''),
-  });
-const [lead, ...rest] = profile.paragraphs;
+const portrait = profile.portrait
+  ? {
+      ...profile.portrait,
+      ratio: await sharp(`public${decodeURIComponent(profile.portrait.src)}`)
+        .metadata()
+        .then((m) => (m.width ?? 3) / (m.height ?? 4)),
+    }
+  : first && {
+      src: `${first.image.base}-1200.webp`,
+      srcset: [640, 1200, 1800].map((w) => `${first.image.base}-${w}.webp ${w}w`).join(', '),
+      alt: first.image.alt,
+      caption: first.headline.replace(/<br>/g, ' — ').replace(/<[^>]+>/g, ''),
+      ratio: first.image.ratio,
+    };
+
+const name = profile.titleLines[0];
+const sub = subtitle ?? profile.titleLines[1];
+const kicker = eyebrow ?? (life ? `${life[0]} – ${life[1]}` : undefined);
 ---
 
 <Layout title={title} description={description} currentPath={`/${slug}`}>
   <main class="page profile">
     <div class="page__inner">
-      <header class:list={['profile__hero', { 'profile__hero--solo': !portrait }]}>
+      <div class:list={['profile__hero', { 'profile__hero--solo': !portrait }]}>
         <div class="profile__text">
-          <p class="page-head__title">{eyebrow}</p>
-          <h1 class="profile__name">{profile.titleLines[0]}</h1>
-          {profile.titleLines[1] && <p class="profile__sub">{profile.titleLines[1]}</p>}
-          {life && <p class="profile__life num">{life[0]} – {life[1]}</p>}
+          <header class="profile__head">
+            {kicker && <p class="profile__kicker num">{kicker}</p>}
+            <h1 class="profile__name">{name}</h1>
+            {sub && <p class="profile__sub">{sub}</p>}
+          </header>
           <div class="profile__prose rich">
-            {lead && <p class="profile__lead" set:html={lead} />}
-            {rest.map((p) => <p set:html={p} />)}
+            {profile.paragraphs.map((p, i) => <p class:list={{ profile__lead: i === 0 }} set:html={p} />)}
           </div>
         </div>
         {portrait && (
-          <figure class="profile__portrait">
-            <img
-              src={portrait.src}
-              srcset={portrait.srcset}
-              sizes="(max-width: 767px) 92vw, 380px"
-              alt={portrait.alt}
-              data-lightbox
-              data-caption={portrait.caption ?? portrait.alt}
-              fetchpriority="high"
-            />
-            {portrait.caption && <figcaption class="caption">{portrait.caption}</figcaption>}
-          </figure>
+          <div class="profile__aside">
+            <figure class="profile__portrait" style={`--ratio:${portrait.ratio.toFixed(4)}`}>
+              <img
+                src={portrait.src}
+                srcset={portrait.srcset}
+                sizes="(max-width: 767px) 92vw, 432px"
+                alt={portrait.alt}
+                width="864"
+                height={Math.round(864 / portrait.ratio)}
+                data-lightbox
+                data-caption={portrait.caption ?? portrait.alt}
+                fetchpriority="high"
+              />
+              {portrait.caption && <figcaption class="caption">{portrait.caption}</figcaption>}
+            </figure>
+          </div>
         )}
-      </header>
+      </div>
+
+      {milestones && (
+        <section class="milestones" aria-labelledby="milestones-h">
+          <h2 class="milestones__title" id="milestones-h">At a glance</h2>
+          <ol role="list">
+            {milestones.map((m) => {
+              const inner = (
+                <>
+                  <span class="milestones__year num">{m.year}</span>
+                  <span class="milestones__label">{m.label}</span>
+                </>
+              );
+              return (
+                <li class="reveal">
+                  {timelineYears.has(m.year) ? <a href={`#y${m.year}`}>{inner}</a> : <div>{inner}</div>}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
       {profile.extraHtml && <section class="profile__extra rich" set:html={profile.extraHtml} />}
       <slot />
@@ -74,24 +118,38 @@ const [lead, ...rest] = profile.paragraphs;
 </Layout>
 
 <style>
+  /* ─── Hero: prose left, portrait right ─── */
   .profile__hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-    gap: 4rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    gap: 4.5rem;
   }
 
   .profile__hero--solo {
     grid-template-columns: minmax(0, var(--measure));
   }
 
+  .profile__head {
+    padding-bottom: 2rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .profile__kicker {
+    margin: 0 0 1rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
   .profile__name {
     font-family: var(--font);
-    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-size: clamp(2.2rem, 5.2vw, 3.6rem);
     font-weight: 300;
-    line-height: 1.08;
-    letter-spacing: -0.015em;
-    margin: 1.25rem 0 0;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0;
     text-wrap: balance;
   }
 
@@ -99,35 +157,36 @@ const [lead, ...rest] = profile.paragraphs;
     font-size: var(--text-lg);
     font-weight: 300;
     color: var(--ink-3);
-    margin: 0.4rem 0 0;
-  }
-
-  .profile__life {
-    font-size: var(--text-sm);
-    letter-spacing: 0.08em;
-    color: var(--ink-3);
-    margin: 0.75rem 0 0;
+    margin: 0.6rem 0 0;
   }
 
   .profile__prose {
-    margin-top: 2.5rem;
     max-width: var(--measure);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--ink-2);
   }
 
   .profile__prose p {
-    margin-bottom: 1.25em;
+    margin: 0 0 1.35em;
   }
 
   .profile__lead {
-    font-size: 1.05rem;
+    font-size: 1.08rem;
     line-height: 1.7;
     color: var(--ink);
+  }
+
+  /* ─── Portrait: starts beside the title, then settles in the vertical middle ─── */
+  .profile__aside {
+    container-type: inline-size;
   }
 
   .profile__portrait {
     margin: 0;
     position: sticky;
-    top: 2rem;
+    /* centre = (viewport − image height − caption) / 2; image height = column width / ratio */
+    top: max(1.5rem, calc((100svh - 100cqi / var(--ratio) - 2.5rem) / 2));
   }
 
   .profile__portrait img {
@@ -136,6 +195,84 @@ const [lead, ...rest] = profile.paragraphs;
     height: auto;
   }
 
+  .profile__portrait .caption {
+    text-align: left;
+  }
+
+  /* ─── Milestones ─── */
+  .milestones {
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .milestones__title {
+    margin: 0 0 1.75rem;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .milestones ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .milestones li {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .milestones li > * {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    height: 100%;
+    padding: 1rem 0 1.4rem;
+    position: relative;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  /* tick on the line above each milestone */
+  .milestones li > *::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.25rem;
+    border-top: 1px solid var(--ink);
+    transition: width 0.4s var(--ease);
+  }
+
+  .milestones a:hover::before,
+  .milestones a:focus-visible::before {
+    width: 100%;
+  }
+
+  .milestones__year {
+    font-size: 1.45rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .milestones__label {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .milestones a:hover .milestones__label {
+    color: var(--ink);
+  }
+
+  /* ─── Legacy extra content (Raman's interviews) ─── */
   .profile__extra {
     margin-top: 4rem;
     padding-top: 2rem;
@@ -150,16 +287,36 @@ const [lead, ...rest] = profile.paragraphs;
     margin-bottom: 1.5rem;
   }
 
+  @media (max-width: 860px) {
+    .profile__hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+      gap: 2.5rem;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .milestones ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 767px) {
     .profile__hero {
       grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
 
+    .profile__aside {
+      order: -1;
+    }
+
     .profile__portrait {
       position: static;
-      order: -1;
       max-width: 22rem;
+    }
+
+    .milestones ol {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

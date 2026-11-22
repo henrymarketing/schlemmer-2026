@@ -16,18 +16,35 @@ interface Props {
 const { years, from, to, life, lifeLabel } = Astro.props;
 const all = Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const step = to - from > 60 ? 10 : 5;
-const ticks = all.map((y) => ({
-  y,
-  has: years.includes(y),
-  major: y % step === 0,
-  life: !!life && y >= life[0] && y <= life[1],
-}));
+const inLife = (y: number) => !!life && y >= life[0] && y <= life[1];
+const MAX_EMPTY = 12; // longer empty stretches outside the lifetime collapse into one gap mark
+type Tick = { y: number; has: boolean; major: boolean; life: boolean; gap?: string };
+const ticks: Tick[] = [];
+let run: number[] = [];
+const flush = () => {
+  if (run.length > MAX_EMPTY) {
+    ticks.push(...run.slice(0, 2).map(tick));
+    ticks.push({ y: run[2], has: false, major: false, life: false, gap: `${run[2]} – ${run[run.length - 3]}` });
+    ticks.push(...run.slice(-2).map(tick));
+  } else ticks.push(...run.map(tick));
+  run = [];
+};
+function tick(y: number): Tick {
+  return { y, has: years.includes(y), major: y % step === 0, life: inLife(y) };
+}
+for (const y of all) {
+  if (!years.includes(y) && !inLife(y)) run.push(y);
+  else flush(), ticks.push(tick(y));
+}
+flush();
 ---
 
 <div class="ruler" aria-hidden="true" data-ruler data-from={from} data-to={to}>
   <p class="ruler__cap num">{from} – {to}</p>
   <ol role="list">
-    {ticks.map((t) => (
+    {ticks.map((t) => t.gap ? (
+      <li class="gap" title={`No entries ${t.gap}`}><span class="num">⋯</span></li>
+    ) : (
       <li class:list={{ has: t.has, major: t.major, life: t.life }} data-y={t.y}>
         {t.has ? <span class="y num" style={`animation-timeline:--y${t.y}`}>{t.y}</span> : <span class="num">{t.y}</span>}
       </li>
@@ -182,6 +199,21 @@ const ticks = all.map((y) => ({
     color: var(--ink-4);
   }
 
+  /* collapsed empty stretch: the spine turns dotted */
+  li.gap {
+    flex: 4 1 0;
+    color: var(--ink-4);
+  }
+
+  li.gap::before {
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 1px;
+    border-top: 0;
+    background: repeating-linear-gradient(var(--ink-3) 0 2px, var(--bg) 2px 6px);
+  }
+
   li.major::before {
     width: 0.5rem;
     border-color: var(--line-strong);
@@ -301,6 +333,21 @@ const ticks = all.map((y) => ({
       height: 35%;
       border-top: 0;
       border-left: 1px solid var(--line);
+    }
+
+    li.gap {
+      flex: 4 1 0;
+    }
+
+    li.gap::before {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      width: auto;
+      height: 1px;
+      border: 0;
+      background: repeating-linear-gradient(90deg, var(--ink-3) 0 2px, var(--bg) 2px 6px);
     }
 
     li.major::before {

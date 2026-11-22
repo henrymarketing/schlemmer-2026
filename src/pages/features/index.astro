@@ -10,106 +10,189 @@ import entries from '../../data/features.json';
 >
   <main class="page">
     <div class="page__inner">
-      <header class="page-head">
-        <h1 class="page-head__title">Features</h1>
-        <p class="page-head__lead">Music reviews and features by C.&nbsp;Raman Schlemmer.</p>
+      <header class="feat-head">
+        <p class="feat-head__kicker">Features</p>
+        <h1 class="feat-head__title">Music reviews</h1>
+        <p class="feat-head__lead">Reviews and features by C.&nbsp;Raman Schlemmer.</p>
       </header>
 
-      <div class="cards">
-        {entries.map((e) => (
-          <a href={`/features/${e.slug}`} class="card reveal">
-            {e.images[0] && (
-              <span class="card__img">
-                <img
-                  src={e.images[0].src}
-                  srcset={e.images[0].srcset}
-                  sizes="(max-width: 767px) 92vw, 520px"
-                  alt={e.images[0].alt}
-                  loading="lazy"
-                  decoding="async"
-                />
+      <ol class="feats" role="list">
+        {entries.map((e, i) => (
+          <li class="reveal">
+            <a href={`/features/${e.slug}`} class:list={['feat', { 'feat--flip': i % 2 === 1 }]}>
+              {e.images[0] && (
+                <span class="feat__img">
+                  <img
+                    src={e.images[0].src}
+                    srcset={e.images[0].srcset}
+                    sizes="(max-width: 767px) 92vw, 560px"
+                    alt={e.images[0].alt}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
+                </span>
+              )}
+              <span class="feat__body">
+                <span class="feat__meta">
+                  <span class="feat__no num">{String(i + 1).padStart(2, '0')}</span>
+                  <span>Review · Music</span>
+                </span>
+                <span class="feat__title">{e.title}</span>
+                <span class="feat__when num">{e.dateText} · {e.place}</span>
+                <span class="feat__excerpt">{e.excerpt}</span>
+                <span class="feat__more">Read the review <span aria-hidden="true">→</span></span>
               </span>
-            )}
-            <span class="card__meta">
-              <span class="eyebrow">Review</span>
-              <span class="card__date num">{e.dateText}</span>
-            </span>
-            <span class="card__title">{e.title}</span>
-            <span class="card__more">Read the review <span aria-hidden="true">→</span></span>
-          </a>
+            </a>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   </main>
 </Layout>
 
 <style>
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-    gap: 3.5rem 3rem;
+  .feat-head {
+    max-width: 46rem;
+    margin-bottom: 4rem;
   }
 
-  .card {
+  .feat-head__kicker {
+    margin: 0 0 1rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .feat-head__title {
+    font-family: var(--font);
+    font-size: clamp(2.2rem, 5.2vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .feat-head__lead {
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+    color: var(--ink-2);
+  }
+
+  .feats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    gap: 0.9rem;
-    align-content: start;
+    gap: 0;
+  }
+
+  .feat {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: 'img body';
+    gap: 3.5rem;
+    align-items: center;
+    padding-block: 3rem;
+    border-top: 1px solid var(--line);
     color: var(--ink);
     text-decoration: none;
   }
 
-  .card__img {
+  .feat--flip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: 'body img';
+  }
+
+  .feat__img {
+    grid-area: img;
     display: block;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 5 / 4;
     background: #0d0d0d;
   }
 
-  .card__img img {
+  .feat__img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: scale 0.7s var(--ease);
+    transition: scale 0.8s var(--ease), filter 0.6s;
   }
 
-  .card__meta {
+  .feat__body {
+    grid-area: body;
+    display: grid;
+    gap: 1rem;
+    align-content: center;
+  }
+
+  .feat__meta {
     display: flex;
     gap: 1rem;
     align-items: baseline;
+    font-size: var(--text-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
   }
 
-  .card__date {
+  .feat__no {
+    color: var(--ink);
+    letter-spacing: 0.06em;
+  }
+
+  .feat__title {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 300;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .feat__when {
     font-size: var(--text-sm);
     color: var(--ink-3);
   }
 
-  .card__title {
-    font-size: var(--text-lg);
-    line-height: 1.35;
-    text-wrap: balance;
+  .feat__excerpt {
+    font-size: var(--text-md);
+    line-height: 1.75;
+    color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  .card__more {
+  .feat__more {
     justify-self: start;
+    margin-top: 0.5rem;
     font-size: var(--text-xs);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--ink-3);
     border-bottom: 1px solid var(--line-strong);
-    padding-bottom: 0.2rem;
-    transition: color 0.2s, border-color 0.2s;
+    padding-bottom: 0.25rem;
+    transition: border-color 0.2s;
   }
 
-  .card:hover .card__more,
-  .card:focus-visible .card__more {
-    color: var(--ink);
+  .feat:hover .feat__more,
+  .feat:focus-visible .feat__more {
     border-color: var(--ink);
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .card:hover .card__img img {
-      scale: 1.03;
+    .feat:hover .feat__img img {
+      scale: 1.04;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .feat,
+    .feat--flip {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'img' 'body';
+      gap: 1.5rem;
+      padding-block: 2rem;
     }
   }
 </style>

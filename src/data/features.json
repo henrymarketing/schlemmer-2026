@@ -21,7 +21,9 @@
     "metaHtml": "<p>Basel, Switzerland<br>10-year jubilee<br>Review Music by C. Raman Schlemmer<br>24 – 31 January 2024</p>",
     "slug": "mizmorim-kammermusik-festival",
     "dateText": "24 – 31 January 2024",
-    "year": 2024
+    "year": 2024,
+    "excerpt": "The Mizmorim Chamber Music Festival in Basel, founded single handed by Michal Lewkowicz, celebrated its 10-year jubilee with a captivating theme centred around Psalms, cross-religious music with a focus on Jewish music and composers, historically and contemporary.",
+    "place": "Basel, Switzerland"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Bernd Alois Zimmermann&nbsp;Die Soldaten<br>‍</strong></span>Review Music by C. Raman Schlemmer<br>18 January 2024<br></p>",
@@ -45,6 +47,8 @@
     "metaHtml": "<p>Review Music by C. Raman Schlemmer<br>18 January 2024</p>",
     "slug": "die-soldaten",
     "dateText": "18 January 2024",
-    "year": 2024
+    "year": 2024,
+    "excerpt": "For years it was my wish to experience Bernd Alois Zimmermann's Die Soldaten (The Soldiers). Performances of this highly complex and provocative work, both musically and thematically, are rare.",
+    "place": "Cologne, Germany"
   }
 ]

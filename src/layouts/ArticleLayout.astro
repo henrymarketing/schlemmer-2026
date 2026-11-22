@@ -1,0 +1,363 @@
+---
+/**
+ * Review / feature article: title block, hero figure, prose with a sticky
+ * details panel, image grid (lightbox gallery), prev/next features.
+ */
+import Layout from './Layout.astro';
+import features from '../data/features.json';
+
+export interface ArticleImage {
+  src: string;
+  srcset?: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+}
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  kicker?: string;
+  heading: string;
+  subheading?: string;
+  details: { label: string; value: string }[];
+  images: ArticleImage[];
+  link?: { href: string; label: string };
+}
+
+const { slug, title, description, kicker = 'Review', heading, subheading, details, images, link } = Astro.props;
+const [hero, ...gallery] = images;
+const i = features.findIndex((f) => f.slug === slug);
+const prev = i > 0 ? features[i - 1] : undefined;
+const next = i < features.length - 1 ? features[i + 1] : undefined;
+---
+
+<Layout title={title} description={description} currentPath={`/features/${slug}`} ogImage={hero?.src}>
+  <div class="progress" aria-hidden="true"></div>
+  <main class="page article">
+    <div class="page__inner" data-gallery>
+      <nav class="article__crumb" aria-label="Breadcrumb">
+        <a href="/features">Features</a>
+      </nav>
+
+      <header class="article__head">
+        <p class="article__kicker">{kicker}</p>
+        <h1 class="article__title">{heading}</h1>
+        {subheading && <p class="article__sub">{subheading}</p>}
+      </header>
+
+      {hero && (
+        <figure class="article__hero">
+          <img
+            src={hero.src}
+            srcset={hero.srcset}
+            sizes="(max-width: 767px) 92vw, 1020px"
+            alt={hero.alt}
+            width={hero.width}
+            height={hero.height}
+            data-lightbox
+            data-caption={hero.caption ?? hero.alt}
+            fetchpriority="high"
+          />
+          {hero.caption && <figcaption class="caption">{hero.caption}</figcaption>}
+        </figure>
+      )}
+
+      <div class="article__grid">
+        <div class="article__body rich">
+          <slot />
+        </div>
+
+        <aside class="article__aside" aria-label="Details">
+          <dl>
+            {details.map((d) => (
+              <div>
+                <dt>{d.label}</dt>
+                <dd>{d.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {link && (
+            <a href={link.href} target="_blank" rel="noopener noreferrer" class="btn-line">
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </aside>
+      </div>
+
+      {gallery.length > 0 && (
+        <section class="article__gallery" aria-label="Images">
+          {gallery.map((img) => (
+            <figure class:list={['article__fig', { 'article__fig--tall': img.height > img.width }]}>
+              <img
+                src={img.src}
+                srcset={img.srcset}
+                sizes="(max-width: 767px) 92vw, 500px"
+                alt={img.alt}
+                width={img.width}
+                height={img.height}
+                loading="lazy"
+                decoding="async"
+                data-lightbox
+                data-caption={img.caption ?? img.alt}
+              />
+              {img.caption && <figcaption class="caption">{img.caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )}
+
+      <nav class="article__pager" aria-label="More features">
+        {prev ? (
+          <a href={`/features/${prev.slug}`} class="pager pager--prev">
+            <span class="pager__dir">← Previous</span>
+            <span class="pager__title">{prev.title}</span>
+          </a>
+        ) : <span />}
+        {next ? (
+          <a href={`/features/${next.slug}`} class="pager pager--next">
+            <span class="pager__dir">Next →</span>
+            <span class="pager__title">{next.title}</span>
+          </a>
+        ) : (
+          <a href="/features" class="pager pager--next">
+            <span class="pager__dir">All features →</span>
+            <span class="pager__title">Features</span>
+          </a>
+        )}
+      </nav>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  /* Reading progress — scroll-driven, no JS; hidden where unsupported */
+  .progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto;
+        height: 2px;
+        z-index: 50;
+        background: var(--ink);
+        transform-origin: left;
+        animation: progress linear both;
+        animation-timeline: scroll(root);
+      }
+
+      @keyframes progress {
+        from {
+          scale: 0 1;
+        }
+      }
+    }
+  }
+
+  .article__crumb a {
+    font-size: var(--text-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+
+  .article__crumb a::before {
+    content: '← ';
+  }
+
+  .article__crumb a:hover {
+    color: var(--ink);
+  }
+
+  .article__head {
+    max-width: 50rem;
+    margin: 2.5rem 0 3rem;
+  }
+
+  .article__kicker {
+    margin: 0 0 1rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .article__title {
+    font-family: var(--font);
+    font-size: clamp(2.2rem, 5.2vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .article__sub {
+    margin: 0.75rem 0 0;
+    font-size: var(--text-lg);
+    font-weight: 300;
+    color: var(--ink-3);
+  }
+
+  .article__hero {
+    margin: 0 0 4rem;
+  }
+
+  .article__hero img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 78vh;
+    height: auto;
+  }
+
+  .article__grid {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) minmax(0, 16rem);
+    justify-content: space-between;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .article__body {
+    font-size: 0.98rem;
+    line-height: 1.85;
+  }
+
+  .article__body :global(p) {
+    margin: 0 0 1.4em;
+  }
+
+  .article__body :global(p:first-child) {
+    font-size: 1.12rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .article__aside {
+    position: sticky;
+    top: 2rem;
+    display: grid;
+    gap: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .article__aside dl {
+    margin: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .article__aside dt {
+    font-size: var(--text-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    margin-bottom: 0.25rem;
+  }
+
+  .article__aside dd {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .article__aside .btn-line {
+    justify-self: start;
+  }
+
+  .article__gallery {
+    margin-top: 4.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+    columns: 2 18rem;
+    column-gap: 1.5rem;
+  }
+
+  .article__fig {
+    margin: 0 0 1.5rem;
+    break-inside: avoid;
+  }
+
+  .article__fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .article__pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .pager {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1.5rem;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .pager--next {
+    text-align: right;
+  }
+
+  .pager__dir {
+    font-size: var(--text-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    transition: color 0.2s;
+  }
+
+  .pager__title {
+    font-size: var(--text-lg);
+    line-height: 1.35;
+  }
+
+  .pager:hover .pager__dir {
+    color: var(--ink);
+  }
+
+  .pager:hover .pager__title {
+    color: var(--ink);
+  }
+
+  @media (max-width: 860px) {
+    .article__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+
+    .article__aside {
+      position: static;
+      order: -1;
+    }
+
+    .article__aside dl {
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .article__pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager--next {
+      text-align: left;
+    }
+  }
+</style>

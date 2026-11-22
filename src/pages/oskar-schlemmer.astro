@@ -1,12 +1,25 @@
 ---
 import ProfilePage from '../layouts/ProfilePage.astro';
+
+// Dates and wording from the biography text on this page
+const milestones = [
+  { year: 1888, label: 'Born; later studies at the Stuttgart Academy' },
+  { year: 1920, label: 'Marries Helene Tutein, called Tut. Appointed Master at the Bauhaus in Weimar' },
+  { year: 1922, label: 'The Triadic Ballet premieres in Stuttgart' },
+  { year: 1923, label: 'Directs the Bauhaus theatre workshop' },
+  { year: 1926, label: 'Bauhaus in Dessau' },
+  { year: 1929, label: 'The Bauhaus Dances tour' },
+  { year: 1932, label: 'Dismissed by the Nazis' },
+  { year: 1937, label: 'Works shown in the “Entartete Kunst” exhibition, Munich' },
+  { year: 1943, label: 'Dies on 13 April in Baden-Baden' },
+];
 ---
 
 <ProfilePage
   slug="oskar-schlemmer"
   title="Oskar Schlemmer, Work and Life"
   description="From 1923 Oskar Schlemmer directed the Bauhaus theatre workshop and created the series of Bauhaus Dances, which toured in 1929."
-  eyebrow="Work and Life"
   life={[1888, 1943]}
   lifeLabel="Oskar Schlemmer"
+  milestones={milestones}
 />
