@@ -1,0 +1,165 @@
+---
+/**
+ * Biography / work page: portrait hero with readable prose, optional extra
+ * content (slot), then the native <Chronicle> timeline.
+ */
+import Layout from './Layout.astro';
+import Chronicle from '../components/Chronicle.astro';
+import { readProfile } from '../lib/profile';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  eyebrow: string;
+  life?: [number, number];
+  lifeLabel?: string;
+  timelineTitle?: string;
+}
+
+const { slug, title, description, eyebrow, life, lifeLabel, timelineTitle } = Astro.props;
+const profile = readProfile(slug);
+const timelines = import.meta.glob('../data/timelines/*.json', { eager: true, import: 'default' });
+const timeline = timelines[`../data/timelines/${slug}.json`] as any;
+
+// Pages without a portrait in the scrape borrow the first timeline image
+const first = timeline.entries.find((e: any) => e.image);
+const portrait =
+  profile.portrait ??
+  (first && {
+    src: `${first.image.base}-1200.webp`,
+    srcset: [640, 1200, 1800].map((w) => `${first.image.base}-${w}.webp ${w}w`).join(', '),
+    alt: first.image.alt,
+    caption: first.headline.replace(/<br>/g, ' — ').replace(/<[^>]+>/g, ''),
+  });
+const [lead, ...rest] = profile.paragraphs;
+---
+
+<Layout title={title} description={description} currentPath={`/${slug}`}>
+  <main class="page profile">
+    <div class="page__inner">
+      <header class:list={['profile__hero', { 'profile__hero--solo': !portrait }]}>
+        <div class="profile__text">
+          <p class="page-head__title">{eyebrow}</p>
+          <h1 class="profile__name">{profile.titleLines[0]}</h1>
+          {profile.titleLines[1] && <p class="profile__sub">{profile.titleLines[1]}</p>}
+          {life && <p class="profile__life num">{life[0]} – {life[1]}</p>}
+          <div class="profile__prose rich">
+            {lead && <p class="profile__lead" set:html={lead} />}
+            {rest.map((p) => <p set:html={p} />)}
+          </div>
+        </div>
+        {portrait && (
+          <figure class="profile__portrait">
+            <img
+              src={portrait.src}
+              srcset={portrait.srcset}
+              sizes="(max-width: 767px) 92vw, 380px"
+              alt={portrait.alt}
+              data-lightbox
+              data-caption={portrait.caption ?? portrait.alt}
+              fetchpriority="high"
+            />
+            {portrait.caption && <figcaption class="caption">{portrait.caption}</figcaption>}
+          </figure>
+        )}
+      </header>
+
+      {profile.extraHtml && <section class="profile__extra rich" set:html={profile.extraHtml} />}
+      <slot />
+
+      <Chronicle timeline={timeline} title={timelineTitle} life={life} lifeLabel={lifeLabel} />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .profile__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .profile__hero--solo {
+    grid-template-columns: minmax(0, var(--measure));
+  }
+
+  .profile__name {
+    font-family: var(--font);
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    margin: 1.25rem 0 0;
+    text-wrap: balance;
+  }
+
+  .profile__sub {
+    font-size: var(--text-lg);
+    font-weight: 300;
+    color: var(--ink-3);
+    margin: 0.4rem 0 0;
+  }
+
+  .profile__life {
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    margin: 0.75rem 0 0;
+  }
+
+  .profile__prose {
+    margin-top: 2.5rem;
+    max-width: var(--measure);
+  }
+
+  .profile__prose p {
+    margin-bottom: 1.25em;
+  }
+
+  .profile__lead {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .profile__portrait {
+    margin: 0;
+    position: sticky;
+    top: 2rem;
+  }
+
+  .profile__portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .profile__extra {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .profile__extra :global(.text-block-2) {
+    font-size: var(--text-xs) !important;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-4) !important;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 767px) {
+    .profile__hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .profile__portrait {
+      position: static;
+      order: -1;
+      max-width: 22rem;
+    }
+  }
+</style>

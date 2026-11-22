@@ -1,0 +1,342 @@
+---
+/**
+ * Native replacement for the KnightLab TimelineJS embeds.
+ * Data: src/data/timelines/<slug>.json (scripts/fetch-timelines.ts).
+ */
+import Ruler from './Ruler.astro';
+
+interface TimelineEntry {
+  id: string;
+  year: number;
+  month?: number;
+  day?: number;
+  endYear?: number;
+  displayDate?: string;
+  headline: string;
+  text: string;
+  image?: { base: string; ratio: number; alt: string; caption: string; credit: string };
+}
+interface Props {
+  timeline: { slug: string; entries: TimelineEntry[] };
+  title?: string;
+  intro?: string;
+  life?: [number, number];
+  lifeLabel?: string;
+}
+
+const { timeline, title = 'Timeline', intro, life, lifeLabel } = Astro.props;
+const entries = timeline.entries;
+const years = [...new Set(entries.map((e) => e.year))].sort((a, b) => a - b);
+const from = Math.min(years[0], life?.[0] ?? Infinity);
+const to = Math.max(years[years.length - 1], life?.[1] ?? -Infinity);
+const byYear = years.map((y) => ({ y, items: entries.filter((e) => e.year === y) }));
+const scope = years.map((y) => `--y${y}`).join(', ');
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dateOf = (e: TimelineEntry) => {
+  if (e.displayDate) return e.displayDate;
+  const start = [e.day, e.month ? MONTHS[e.month - 1] : undefined, e.year].filter(Boolean).join(' ');
+  return e.endYear ? `${start} – ${e.endYear}` : start;
+};
+const src = (base: string, w: number) => `${base}-${w}.webp`;
+const srcset = (base: string) => [640, 1200, 1800].map((w) => `${src(base, w)} ${w}w`).join(', ');
+const headingId = `${timeline.slug}-timeline`;
+---
+
+<section class="chron" aria-labelledby={headingId} data-gallery>
+  <header class="chron__head">
+    <div>
+      <h2 class="chron__title" id={headingId}>{title}</h2>
+      <p class="chron__sub num">
+        {years[0]} – {years[years.length - 1]} · {entries.length} moments
+      </p>
+      {intro && <p class="chron__intro">{intro}</p>}
+    </div>
+    <nav class="chron__jump" aria-label="Jump to year">
+      <ul role="list">
+        {years.map((y) => <li><a href={`#y${y}`} class="num">{y}</a></li>)}
+      </ul>
+    </nav>
+  </header>
+
+  <div class="chron__grid" style={`timeline-scope:${scope}`}>
+    <div class="chron__ruler">
+      <Ruler years={years} from={from} to={to} life={life} lifeLabel={lifeLabel} />
+    </div>
+
+    <ol class="chron__years" role="list">
+      {byYear.map(({ y, items }) => (
+        <li class="cy" id={`y${y}`} style={`view-timeline-name:--y${y}`} tabindex="-1" aria-labelledby={`y${y}-h`}>
+          <div class="cy__head">
+            <h3 class="cy__year num" id={`y${y}-h`}>{y}</h3>
+            {life && y > life[1] && <span class="cy__tag">After {life[1]}</span>}
+          </div>
+          {items.map((e) => (
+            <article class:list={['ce', { 'ce--text': !e.image, 'ce--wide': e.image && e.image.ratio > 1.35 }]} id={e.id}>
+              <div class="ce__body">
+                <p class="ce__date num">{dateOf(e)}</p>
+                <h4 class="ce__headline" set:html={e.headline} />
+                <div class="ce__text rich" data-clamp set:html={e.text} />
+                <button type="button" class="more" aria-expanded="false" hidden>
+                  <span class="more__open">Read more</span>
+                  <span class="more__close">Show less</span>
+                </button>
+              </div>
+              {e.image && (
+                <figure class="ce__fig">
+                  <img
+                    src={src(e.image.base, 1200)}
+                    srcset={srcset(e.image.base)}
+                    sizes="(max-width: 51.99rem) 92vw, 420px"
+                    alt={e.image.alt}
+                    width="1200"
+                    height={Math.round(1200 / e.image.ratio)}
+                    loading="lazy"
+                    decoding="async"
+                    data-lightbox
+                    data-full={src(e.image.base, 1800)}
+                    data-caption={e.image.caption || e.headline.replace(/<br>/g, ' — ').replace(/<[^>]+>/g, '')}
+                    data-credit={e.image.credit}
+                  />
+                  {(e.image.caption || e.image.credit) && (
+                    <figcaption class="caption">
+                      {e.image.caption}
+                      {e.image.caption && e.image.credit && ' · '}
+                      {e.image.credit}
+                    </figcaption>
+                  )}
+                </figure>
+              )}
+            </article>
+          ))}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .chron {
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .chron__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 1.5rem 3rem;
+    align-items: start;
+    margin-bottom: 3rem;
+  }
+
+  .chron__title {
+    font-family: var(--font);
+    font-size: var(--text-xl);
+    font-weight: 300;
+    margin: 0 0 0.5rem;
+  }
+
+  .chron__sub {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  .chron__intro {
+    margin: 1rem 0 0;
+    font-size: var(--text-md);
+    color: var(--ink-2);
+    max-width: 40ch;
+  }
+
+  .chron__jump ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.1rem;
+  }
+
+  .chron__jump a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .chron__jump a:hover {
+    color: var(--ink);
+  }
+
+  .chron__grid {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .chron__ruler {
+    position: sticky;
+    top: 0;
+  }
+
+  .chron__years {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .cy {
+    display: grid;
+    gap: 2.25rem;
+    view-timeline-inset: 40% 59%;
+    scroll-margin-top: 1rem;
+    outline: none;
+  }
+
+  .cy__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 0.5rem;
+  }
+
+  .cy__year {
+    margin: 0;
+    font-family: var(--font);
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .cy__tag {
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+  }
+
+  /* ─── Timeline entry ─── */
+  .ce {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .ce--text {
+    grid-template-columns: minmax(0, var(--measure));
+  }
+
+  .ce--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ce--wide .ce__fig {
+    order: -1;
+  }
+
+  .ce__date {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .ce__headline {
+    margin: 0 0 0.9rem;
+    font-family: var(--font);
+    font-size: var(--text-lg);
+    font-weight: 400;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .ce__text {
+    max-width: var(--measure);
+  }
+
+  .ce__fig {
+    margin: 0;
+  }
+
+  .ce__fig img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 78vh;
+  }
+
+  .ce__fig .caption {
+    text-align: left;
+  }
+
+  .ce--wide .ce__fig img {
+    max-height: 75vh;
+    object-fit: contain;
+    object-position: left;
+  }
+
+  /* ─── Phones / tablets ─── */
+  @media (max-width: 51.99rem) {
+    .chron__head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chron__jump ul {
+      justify-content: flex-start;
+    }
+
+    .chron__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .chron__ruler {
+      z-index: 3;
+    }
+
+    .chron__years {
+      gap: 2.5rem;
+      padding-top: 1.5rem;
+    }
+
+    .cy__head {
+      position: sticky;
+      top: 2.6rem;
+      z-index: 2;
+      background: var(--bg);
+      padding-top: 0.75rem;
+    }
+
+    .cy {
+      scroll-margin-top: 4.5rem;
+    }
+
+    .ce {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .ce__fig {
+      order: -1;
+    }
+  }
+</style>

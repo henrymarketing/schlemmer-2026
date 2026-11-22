@@ -86,20 +86,6 @@ const showFilters = filters && kinds.length > 1;
       groups.forEach((g) => io.observe(g));
     }
 
-    /* ── Read more: clamp only long texts ── */
-    for (const text of list.querySelectorAll<HTMLElement>('[data-clamp]')) {
-      const lh = parseFloat(getComputedStyle(text).lineHeight) || 24;
-      if (text.scrollHeight <= lh * 19) continue;
-      const btn = text.nextElementSibling as HTMLButtonElement;
-      text.classList.add('is-clamped');
-      btn.hidden = false;
-      btn.addEventListener('click', () => {
-        const open = text.classList.toggle('is-open');
-        btn.setAttribute('aria-expanded', String(open));
-        if (!open) text.closest('.entry')?.scrollIntoView({ block: 'nearest' });
-      });
-    }
-
     /* ── Filters ── */
     const bar = list.querySelector<HTMLElement>('[data-filters]');
     if (bar) {

@@ -1,0 +1,350 @@
+---
+/**
+ * Sticky year ruler for <Chronicle> (pattern from the kristallclub «Chronik»).
+ * Orientation, not navigation: aria-hidden — keyboard/screen-reader users get the
+ * year links in the Chronicle header. The active year is driven purely by CSS
+ * scroll-driven animations (each year section names a view timeline --yYYYY);
+ * click/drag to jump is a pointer enhancement.
+ */
+interface Props {
+  years: number[]; // years with entries
+  from: number;
+  to: number;
+  life?: [number, number];
+  lifeLabel?: string;
+}
+const { years, from, to, life, lifeLabel } = Astro.props;
+const all = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const step = to - from > 60 ? 10 : 5;
+const ticks = all.map((y) => ({
+  y,
+  has: years.includes(y),
+  major: y % step === 0,
+  life: !!life && y >= life[0] && y <= life[1],
+}));
+---
+
+<div class="ruler" aria-hidden="true" data-ruler data-from={from} data-to={to}>
+  <p class="ruler__cap num">{from} – {to}</p>
+  <ol role="list">
+    {ticks.map((t) => (
+      <li class:list={{ has: t.has, major: t.major, life: t.life }} data-y={t.y}>
+        {t.has ? <span class="y num" style={`animation-timeline:--y${t.y}`}>{t.y}</span> : <span class="num">{t.y}</span>}
+      </li>
+    ))}
+  </ol>
+  {life && <p class="ruler__legend"><span class="ruler__swatch" />{lifeLabel ?? 'Lifetime'} {life[0]} – {life[1]}</p>}
+  <p class="ruler__hint">Click or drag</p>
+</div>
+
+<script>
+  const ruler = document.querySelector<HTMLElement>('[data-ruler]');
+  if (ruler) {
+    const ol = ruler.querySelector('ol')!;
+    const has = [...ruler.querySelectorAll<HTMLLIElement>('li.has')];
+    const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    const vertical = () => getComputedStyle(ol).flexDirection.startsWith('column');
+
+    const nearest = (e: PointerEvent) => {
+      const v = vertical();
+      let best: HTMLLIElement | null = null;
+      let dist = Infinity;
+      for (const li of has) {
+        const r = li.getBoundingClientRect();
+        const d = v ? Math.abs(r.top + r.height / 2 - e.clientY) : Math.abs(r.left + r.width / 2 - e.clientX);
+        if (d < dist) (dist = d), (best = li);
+      }
+      return best;
+    };
+
+    let hover: HTMLLIElement | null = null;
+    let dragging = false;
+    const mark = (li: HTMLLIElement | null) => {
+      if (hover === li) return;
+      hover?.classList.remove('is-hover');
+      hover = li;
+      li?.classList.add('is-hover');
+    };
+    const jump = (li: HTMLLIElement, behavior: ScrollBehavior) => {
+      const target = document.getElementById(`y${li.dataset.y}`);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + scrollY - (vertical() ? 24 : 72);
+      scrollTo({ top, behavior });
+      history.replaceState(null, '', `#y${li.dataset.y}`);
+    };
+
+    ruler.addEventListener('pointermove', (e) => {
+      const li = nearest(e);
+      mark(li);
+      if (dragging && li) jump(li, 'instant');
+    });
+    ruler.addEventListener('pointerleave', () => {
+      if (!dragging) mark(null);
+    });
+    ruler.addEventListener('pointerdown', (e) => {
+      const li = nearest(e);
+      if (!li) return;
+      dragging = true;
+      ruler.setPointerCapture(e.pointerId);
+      mark(li);
+      const far =
+        Math.abs(document.getElementById(`y${li.dataset.y}`)?.getBoundingClientRect().top ?? 0) > innerHeight * 2;
+      jump(li, smooth && !far ? 'smooth' : 'instant');
+    });
+    const end = () => {
+      dragging = false;
+      mark(null);
+    };
+    ruler.addEventListener('pointerup', end);
+    ruler.addEventListener('pointercancel', end);
+    ruler.classList.add('is-live');
+  }
+</script>
+
+<style>
+  .ruler {
+    position: sticky;
+    top: 1.5rem;
+    height: calc(100svh - 3rem);
+    max-height: 56rem;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 0.75rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    user-select: none;
+  }
+
+  .ruler__cap,
+  .ruler__legend,
+  .ruler__hint {
+    margin: 0;
+    color: var(--ink-4);
+  }
+
+  .ruler__legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ruler__swatch {
+    width: 3px;
+    height: 0.9rem;
+    background: var(--ink-2);
+  }
+
+  .ruler__hint {
+    display: none;
+  }
+
+  .ruler:global(.is-live) .ruler__hint {
+    display: block;
+  }
+
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--line-strong);
+  }
+
+  li {
+    flex: 1 1 0;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-left: 1rem;
+    line-height: 1;
+    color: transparent; /* minor years: tick only */
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* lifetime band: a thicker segment on the spine */
+  li.life {
+    box-shadow: inset 3px 0 0 var(--ink-2);
+    margin-left: -2px;
+    padding-left: calc(1rem + 2px);
+  }
+
+  li.major {
+    color: var(--ink-4);
+  }
+
+  li.major::before {
+    width: 0.5rem;
+    border-color: var(--line-strong);
+  }
+
+  li.has::before {
+    width: 0.75rem;
+    border-color: var(--ink);
+  }
+
+  li .y {
+    color: transparent;
+    display: inline-block;
+    transform-origin: left center;
+    padding-block: 0.1rem;
+  }
+
+  li.has.major .y {
+    color: var(--ink-2);
+  }
+
+  .ruler:global(.is-live) ol {
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .ruler:global(.is-live) li:global(.is-hover) .y {
+    color: var(--ink);
+    scale: 1.35;
+    translate: 0.3rem 0;
+    background: var(--bg);
+    position: relative;
+    z-index: 2;
+  }
+
+  .ruler:global(.is-live) li:global(.is-hover) .y::after {
+    content: ' →';
+  }
+
+  /* Active year (no JS): same-value keyframes apply only while the section's
+     view timeline is running, i.e. while it crosses the 1% reading band at 40% */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      li .y {
+        animation: ruler-active linear;
+        animation-range: cover 0% cover 100%;
+      }
+
+      @keyframes ruler-active {
+        0%,
+        100% {
+          color: var(--ink);
+          scale: 1.6;
+          translate: 0.4rem 0;
+          background: var(--bg);
+          position: relative;
+          z-index: 1;
+        }
+      }
+    }
+  }
+
+  /* Phones/tablets: horizontal sticky tick strip */
+  @media (max-width: 51.99rem) {
+    .ruler {
+      top: 0;
+      z-index: 3;
+      height: auto;
+      max-height: none;
+      background: var(--bg);
+      padding-block: 0.75rem 0.5rem;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      grid-template-rows: auto;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ruler__cap,
+    .ruler__legend,
+    .ruler:global(.is-live) .ruler__hint {
+      display: none;
+    }
+
+    ol {
+      flex-direction: row;
+      border-left: 0;
+      border-bottom: 1px solid var(--line-strong);
+      height: 1.1rem;
+      grid-column: 2;
+      align-items: flex-end;
+    }
+
+    li {
+      padding: 0;
+      height: 100%;
+      color: transparent !important;
+    }
+
+    li.life {
+      box-shadow: inset 0 -3px 0 var(--ink-2);
+      margin-left: 0;
+      padding-left: 0;
+    }
+
+    li span {
+      font-size: 0;
+    }
+
+    li::before {
+      left: 50%;
+      top: auto;
+      bottom: 0;
+      width: 0;
+      height: 35%;
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    li.major::before {
+      height: 60%;
+      width: 0;
+      border-left-color: var(--line-strong);
+    }
+
+    li.has::before {
+      height: 130%;
+      width: 0;
+      border-left: 2px solid var(--ink);
+    }
+
+    li .y {
+      animation: none;
+    }
+
+    .ruler:global(.is-live) li:global(.is-hover)::before {
+      border-left-width: 3px;
+      height: 200%;
+    }
+
+    .ruler::before,
+    .ruler::after {
+      grid-row: 1;
+      font-size: var(--text-xs);
+      color: var(--ink-3);
+    }
+
+    .ruler::before {
+      content: attr(data-from);
+      grid-column: 1;
+    }
+
+    .ruler::after {
+      content: attr(data-to);
+      grid-column: 3;
+    }
+  }
+
+  @media print {
+    .ruler {
+      display: none;
+    }
+  }
+</style>

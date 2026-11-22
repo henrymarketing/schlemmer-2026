@@ -57,5 +57,21 @@ const fullTitle = title === 'Oskar Schlemmer' ? title : `${title} — Oskar Schl
     <slot />
     <Footer />
     <Lightbox />
+    <script>
+      /* Read more: clamp only texts that are genuinely long */
+      for (const text of document.querySelectorAll<HTMLElement>('[data-clamp]')) {
+        const btn = text.nextElementSibling;
+        if (!(btn instanceof HTMLButtonElement) || !btn.classList.contains('more')) continue;
+        const lh = parseFloat(getComputedStyle(text).lineHeight) || 24;
+        if (text.scrollHeight <= lh * 19) continue;
+        text.classList.add('is-clamped');
+        btn.hidden = false;
+        btn.addEventListener('click', () => {
+          const open = text.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', String(open));
+          if (!open) text.parentElement?.scrollIntoView({ block: 'nearest' });
+        });
+      }
+    </script>
   </body>
 </html>
