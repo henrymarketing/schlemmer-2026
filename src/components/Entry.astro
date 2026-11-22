@@ -33,7 +33,23 @@ interface Props {
   headingLevel?: 2 | 3;
 }
 
+import sharp from 'sharp';
+
 const { entry, variant = 'row', headingLevel = 3 } = Astro.props;
+
+// Lead entries with several images lay them out as an equal-height strip,
+// so each image needs its real aspect ratio (read once at build time).
+const strip = variant === 'lead' && entry.images.length > 1;
+const ratios = strip
+  ? await Promise.all(
+      entry.images.map((img) =>
+        sharp(`public${decodeURIComponent(img.src)}`)
+          .metadata()
+          .then((m) => (m.width ?? 4) / (m.height ?? 3))
+          .catch(() => 4 / 3),
+      ),
+    )
+  : [];
 const H = `h${headingLevel}`;
 const hasMedia = entry.images.length > 0;
 const isExternal = (href: string) => /^https?:/.test(href) && !href.includes('schlemmer.org');
@@ -61,21 +77,23 @@ const linkLabel = (l: { label: string; href: string }) =>
   )}
 
   <div class="entry__main">
-    {variant === 'lead' && (
-      <p class="entry__lead-meta">
-        {entry.kind && <span class="entry__kind">{entry.kind}</span>}
-        {entry.dateText && <span class="entry__date num">{entry.dateText}</span>}
-      </p>
-    )}
-    <H class="entry__title">
-      {entry.titleHref ? (
-        <a href={entry.titleHref} target="_blank" rel="noopener noreferrer">{entry.title}</a>
-      ) : (
-        entry.title
+    <header class="entry__head">
+      {variant === 'lead' && (
+        <p class="entry__lead-meta">
+          {entry.kind && <span class="entry__kind">{entry.kind}</span>}
+          {entry.dateText && <span class="entry__date num">{entry.dateText}</span>}
+        </p>
       )}
-      {entry.titleAlt && <span class="entry__alt" lang="ja">{entry.titleAlt}</span>}
-    </H>
-    {entry.lifespan && <p class="entry__life num">{entry.lifespan}</p>}
+      <H class="entry__title">
+        {entry.titleHref ? (
+          <a href={entry.titleHref} target="_blank" rel="noopener noreferrer">{entry.title}</a>
+        ) : (
+          entry.title
+        )}
+        {entry.titleAlt && <span class="entry__alt" lang="ja">{entry.titleAlt}</span>}
+      </H>
+      {entry.lifespan && <p class="entry__life num">{entry.lifespan}</p>}
+    </header>
 
     <div class="entry__text rich" data-clamp>
       {entry.metaHtml && <Fragment set:html={entry.metaHtml} />}
@@ -112,13 +130,19 @@ const linkLabel = (l: { label: string; href: string }) =>
   </div>
 
   {hasMedia && (
-    <div class:list={['entry__media', { 'entry__media--many': entry.images.length > 1 }]} data-gallery>
+    <div
+      class:list={['entry__media', { 'entry__media--many': entry.images.length > 1 && !strip, 'entry__media--strip': strip }]}
+      data-gallery
+    >
       {entry.images.map((img, i) => (
-        <figure class:list={['entry__fig', { 'entry__fig--first': i === 0 }]}>
+        <figure
+          class:list={['entry__fig', { 'entry__fig--first': i === 0 }]}
+          style={strip ? `--r:${ratios[i].toFixed(4)}` : undefined}
+        >
           <img
             src={img.src}
             srcset={img.srcset}
-            sizes={i === 0 ? '(max-width: 767px) 92vw, 380px' : '(max-width: 767px) 45vw, 180px'}
+            sizes={strip ? '(max-width: 767px) 70vw, 520px' : i === 0 ? '(max-width: 767px) 92vw, 380px' : '(max-width: 767px) 45vw, 180px'}
             alt={img.alt ?? ''}
             loading="lazy"
             decoding="async"
@@ -289,7 +313,7 @@ const linkLabel = (l: { label: string; href: string }) =>
 
   /* ─── Lead (featured) ─── */
   .entry--lead {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: 'media main';
     column-gap: 3.5rem;
     border-top: 0;
@@ -299,6 +323,47 @@ const linkLabel = (l: { label: string; href: string }) =>
   .entry--lead.entry--text {
     grid-template-columns: minmax(0, var(--measure));
     grid-template-areas: 'main';
+  }
+
+  /* several images: full-width strip on top, title | text below */
+  .entry--lead:has(.entry__media--strip) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'media' 'main';
+    row-gap: 2.5rem;
+  }
+
+  .entry--lead:has(.entry__media--strip) .entry__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure));
+    column-gap: 4rem;
+    align-items: start;
+  }
+
+  .entry--lead:has(.entry__media--strip) .entry__main > :not(.entry__head) {
+    grid-column: 2;
+  }
+
+  .entry--lead:has(.entry__media--strip) .entry__head {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .entry__media--strip {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .entry__media--strip .entry__fig {
+    flex: var(--r) 1 0;
+    min-width: 0;
+    background: none;
+  }
+
+  .entry__media--strip .entry__fig img {
+    aspect-ratio: var(--r);
+    object-fit: cover;
   }
 
   .entry__lead-meta {
@@ -311,23 +376,18 @@ const linkLabel = (l: { label: string; href: string }) =>
 
   .entry--lead .entry__title {
     font-size: var(--text-xl);
-    line-height: 1.25;
+    line-height: 1.2;
     margin-bottom: 1.25rem;
-  }
-
-  .entry--lead .entry__media--many {
-    grid-template-columns: repeat(4, 1fr);
   }
 
   .entry--lead .entry__fig--first {
     background: none;
   }
 
-  .entry--lead .entry__fig--first img {
+  .entry--lead .entry__media:not(.entry__media--strip) .entry__fig--first img {
     width: auto;
     max-width: 100%;
     max-height: min(70vh, 38rem);
-    margin-inline: auto;
   }
 
   /* ─── Memorial ─── */
@@ -383,6 +443,17 @@ const linkLabel = (l: { label: string; href: string }) =>
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'media' 'main';
     }
+
+    .entry--lead:has(.entry__media--strip) .entry__main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .entry--lead:has(.entry__media--strip) .entry__main > :not(.entry__head),
+    .entry--lead:has(.entry__media--strip) .entry__head {
+      grid-column: 1;
+      grid-row: auto;
+      position: static;
+    }
   }
 
   @media (max-width: 640px) {
@@ -397,8 +468,25 @@ const linkLabel = (l: { label: string; href: string }) =>
       grid-template-areas: 'media' 'main';
     }
 
-    .entry--lead .entry__media--many {
-      grid-template-columns: repeat(3, 1fr);
+    /* phones: the strip scrolls sideways at a fixed height */
+    .entry__media--strip {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+    }
+
+    .entry__media--strip .entry__fig {
+      flex: 0 0 auto;
+      height: 18rem;
+      scroll-snap-align: start;
+    }
+
+    .entry__media--strip .entry__fig img {
+      width: auto;
+      height: 100%;
     }
   }
 </style>
