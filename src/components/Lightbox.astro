@@ -1,67 +1,292 @@
 ---
+/**
+ * Site-wide image viewer on a native <dialog>.
+ * Any <img data-lightbox> opens it. Images inside the same [data-gallery]
+ * container form a gallery (prev/next, ←/→, swipe); otherwise every
+ * lightbox image on the page is one gallery.
+ * Optional data attributes: data-full (large source), data-caption, data-credit.
+ */
 ---
-<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
-  <button id="lightbox-close" aria-label="Close image viewer">×</button>
-  <figure class="lightbox__figure">
-    <img id="lightbox-img" src="" alt="" />
-    <figcaption id="lightbox-caption" class="caption"></figcaption>
+<dialog id="lightbox" class="lb" aria-label="Image viewer" closedby="any">
+  <figure class="lb__figure">
+    <img class="lb__img" alt="" decoding="async" />
+    <figcaption class="lb__cap">
+      <span class="lb__caption"></span>
+      <span class="lb__credit"></span>
+    </figcaption>
   </figure>
-</div>
+  <p class="lb__count num" aria-live="polite"></p>
+  <button type="button" class="lb__btn lb__prev" aria-label="Previous image">‹</button>
+  <button type="button" class="lb__btn lb__next" aria-label="Next image">›</button>
+  <form method="dialog">
+    <button class="lb__btn lb__close" aria-label="Close image viewer" autofocus>×</button>
+  </form>
+</dialog>
 
 <script>
-  const lb = document.getElementById('lightbox')!;
-  const lbImg = document.getElementById('lightbox-img') as HTMLImageElement;
-  const lbCap = document.getElementById('lightbox-caption')!;
-  const lbClose = document.getElementById('lightbox-close')!;
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+  const img = dlg.querySelector('.lb__img') as HTMLImageElement;
+  const cap = dlg.querySelector('.lb__caption')!;
+  const credit = dlg.querySelector('.lb__credit')!;
+  const count = dlg.querySelector('.lb__count')!;
+  const prev = dlg.querySelector('.lb__prev') as HTMLButtonElement;
+  const next = dlg.querySelector('.lb__next') as HTMLButtonElement;
 
-  function openLightbox(src: string, alt: string, caption: string) {
-    lbImg.src = src;
-    lbImg.alt = alt;
-    lbCap.textContent = caption;
-    lb.classList.add('open');
-    lb.removeAttribute('aria-hidden');
-    lbClose.focus();
+  let items: HTMLImageElement[] = [];
+  let index = 0;
+
+  /** Largest candidate from srcset, falling back to the rendered source. */
+  function fullSrc(el: HTMLImageElement) {
+    if (el.dataset.full) return el.dataset.full;
+    const srcset = el.getAttribute('srcset');
+    if (srcset) {
+      const best = srcset
+        .split(',')
+        .map((c) => c.trim().split(/\s+/))
+        .map(([url, w]) => ({ url, w: parseInt(w) || 0 }))
+        .sort((a, b) => b.w - a.w)[0];
+      if (best?.url) return best.url;
+    }
+    return el.currentSrc || el.src;
   }
-  function closeLightbox() {
-    lb.classList.remove('open');
-    lb.setAttribute('aria-hidden', 'true');
+
+  function preload(i: number) {
+    const el = items[(i + items.length) % items.length];
+    if (el) new Image().src = fullSrc(el);
+  }
+
+  function show(i: number) {
+    index = (i + items.length) % items.length;
+    const el = items[index];
+    img.src = fullSrc(el);
+    img.alt = el.alt;
+    cap.textContent = el.dataset.caption ?? '';
+    credit.textContent = el.dataset.credit ?? '';
+    const many = items.length > 1;
+    prev.hidden = next.hidden = !many;
+    count.textContent = many ? `${index + 1} / ${items.length}` : '';
+    if (many) {
+      preload(index + 1);
+      preload(index - 1);
+    }
+  }
+
+  function open(el: HTMLImageElement) {
+    const scope = el.closest('[data-gallery]') ?? document;
+    items = [...scope.querySelectorAll<HTMLImageElement>('img[data-lightbox]')];
+    show(Math.max(0, items.indexOf(el)));
+    dlg.showModal();
+  }
+
+  // Make every lightbox image reachable by keyboard
+  for (const el of document.querySelectorAll<HTMLImageElement>('img[data-lightbox]')) {
+    if (el.closest('a, button')) continue;
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `Enlarge image${el.alt ? `: ${el.alt}` : ''}`);
   }
 
   document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
-    const img = target.closest('img[data-lightbox]') as HTMLImageElement | null;
-    if (img) {
+    const el = (e.target as Element).closest?.('img[data-lightbox]') as HTMLImageElement | null;
+    if (!el) return;
+    e.preventDefault();
+    open(el);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const el = e.target as HTMLElement;
+    if ((e.key === 'Enter' || e.key === ' ') && el.matches?.('img[data-lightbox][role="button"]')) {
       e.preventDefault();
-      openLightbox(
-        img.dataset.full ?? img.src,
-        img.alt,
-        img.dataset.caption ?? ''
-      );
+      open(el as HTMLImageElement);
     }
   });
 
-  lbClose.addEventListener('click', closeLightbox);
-  lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+  prev.addEventListener('click', () => show(index - 1));
+  next.addEventListener('click', () => show(index + 1));
+
+  dlg.addEventListener('keydown', (e) => {
+    if (items.length < 2) return;
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+
+  // Swipe (touch/pen)
+  let x0: number | null = null;
+  dlg.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse') x0 = e.clientX;
+  });
+  dlg.addEventListener('pointerup', (e) => {
+    if (x0 === null || items.length < 2) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+  });
+
+  dlg.addEventListener('close', () => {
+    img.removeAttribute('src');
+  });
+
+  // Light dismiss where <dialog closedby> is unsupported (Safari)
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e: PointerEvent) => {
+      const t = e.target as Element;
+      return t === dlg || t.classList.contains('lb__figure');
+    };
+    let pressedOutside = false;
+    dlg.addEventListener('pointerdown', (e) => (pressedOutside = outside(e)));
+    dlg.addEventListener('pointerup', (e) => {
+      if (pressedOutside && outside(e)) dlg.close();
+    });
+  }
 </script>
 
 <style>
-  #lightbox-close {
-    position: absolute;
-    top: 1rem;
-    right: 1.5rem;
-    background: none;
-    border: none;
-    color: #fff;
-    font-size: 2.5rem;
-    cursor: pointer;
-    line-height: 1;
-    padding: 0.25rem 0.5rem;
-    z-index: 201;
+  .lb {
+    /* full-viewport stage; the image floats in the middle */
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
   }
-  #lightbox-img {
-    max-width: 90vw;
-    max-height: 85vh;
+
+  .lb:modal {
+    overscroll-behavior: contain;
+  }
+
+  .lb::backdrop {
+    background: rgba(0, 0, 0, 0.94);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .lb[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .lb__figure {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    padding: 4rem 4.5rem 3.5rem;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    touch-action: pan-y;
+  }
+
+  .lb__img {
+    display: block;
+    max-inline-size: min(92vw, 1600px);
+    max-block-size: calc(100dvh - 10rem);
     object-fit: contain;
+    user-select: none;
+  }
+
+  .lb__cap {
+    display: grid;
+    gap: 0.2rem;
+    max-inline-size: 60ch;
+    text-align: center;
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .lb__credit {
+    color: var(--ink-4);
+    font-size: var(--text-xs);
+  }
+
+  .lb__cap span:empty {
+    display: none;
+  }
+
+  .lb__count {
+    position: fixed;
+    top: 1.5rem;
+    left: 1.75rem;
+    margin: 0;
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+  }
+
+  .lb__btn {
+    position: fixed;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    min-inline-size: 3rem;
+    min-block-size: 3rem;
+  }
+
+  .lb__btn:hover,
+  .lb__btn:focus-visible {
+    opacity: 1;
+  }
+
+  .lb__close {
+    top: 0.75rem;
+    right: 1rem;
+    font-size: 2.25rem;
+  }
+
+  .lb__prev,
+  .lb__next {
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 3rem;
+    font-weight: 300;
+  }
+
+  .lb__prev {
+    left: 0.75rem;
+  }
+
+  .lb__next {
+    right: 0.75rem;
+  }
+
+  @media (max-width: 767px) {
+    .lb__figure {
+      padding: 3.5rem 0.75rem 4.5rem;
+    }
+
+    .lb__img {
+      max-inline-size: 100%;
+    }
+
+    .lb__prev,
+    .lb__next {
+      top: auto;
+      bottom: 0.75rem;
+      translate: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lb[open],
+    .lb[open]::backdrop {
+      transition: opacity 0.22s var(--ease);
+    }
+
+    @starting-style {
+      .lb[open],
+      .lb[open]::backdrop {
+        opacity: 0;
+      }
+    }
   }
 </style>

@@ -18,7 +18,12 @@
       }
     ],
     "bodyHtml": "",
-    "detailLinks": []
+    "detailLinks": [],
+    "title": "International Guitar Competition Maurizio Biasini & Festival",
+    "metaHtml": "<p>19-24 August, 2024<br>Basel, Switzerland</p>",
+    "kind": "Music",
+    "year": 2024,
+    "dateText": "19 – 24 August 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Theodora Vischer in conversation with Annabelle Selldorf&nbsp; <br>‍</strong></span>21 January, 2024<br>Fondation Beyeler, Basel, Switzerland<br></p>",
@@ -37,7 +42,12 @@
       }
     ],
     "bodyHtml": "<p class=\"schlemmer-text news spce-below\"><span class=\"highlight\"><strong>‍</strong></span>Theodora Vischer with Annabelle Selldorf&nbsp;<br>Photo: C. Raman Schlemmer&nbsp;<br></p>\n<p class=\"schlemmer-text news spce-below\">Annabelle Selldorf&nbsp;<br>Photo: C. Raman Schlemmer&nbsp;<br><br>Annabelle Selldorf, architect, living and working in New York, USA, principal of <a href=\"https://www.selldorf.com/\" class=\"schlemmer-link\">Selldorf Architects</a>, in conversation with Theodora Vischer presented some of her current and completed projects. Ranging from museums to recycling facilities, and at scales from large to details, new constructions, to historic renovations, critical engagement, to exhibition design. Selldorf grew up in the vibrant Cologne art scene of the 1970s. In conversation, she explained her commissions on uplifting historic museum buildings such as the Frick Museum in New York City, the National Gallery, London, and new buildings such as the Sunset Park Material Recovery Facility, in Brooklyn, New York. Selldorf impresses with her spatial clarity and organizational rhythm. The conversation confirmed that her work cannot be reduced to a specific style, but rather explores in individual projects a wide range of architectural typologies. <br>‍<br>The conversation was part of Fondation Beyeler’s conversation series “Women in Art”, supported by patronesses.&nbsp;Theodora Vischer is chief curator at Fondation Beyeler.&nbsp;<br></p>\n<p class=\"schlemmer-text news spce-below\"><a href=\"https://www.fondationbeyeler.ch/en/exhibitions/jeff-wall\" target=\"_blank\"><strong>‍</strong><span class=\"highlight\"><strong>Jeff Wall</strong></span></a><span class=\"highlight\"><strong> <br>‍</strong></span>Exhibition until 21 April, 2024<br>Artist Talk, 28 January, 2024<br>Fondation Beyeler, Basel, Switzerland<br>Martin Schwander, curator<br>‍<br>Catalogue book, edited by Martin Schwander<br><a href=\"https://www.hatjecantz.de/products/66050-jeff-wall\" target=\"_blank\" class=\"schlemmer-link\">Hatje Cantz Verlag</a>, 2024<br></p>",
-    "detailLinks": []
+    "detailLinks": [],
+    "title": "Theodora Vischer in conversation with Annabelle Selldorf",
+    "metaHtml": "<p>21 January, 2024<br>Fondation Beyeler, Basel, Switzerland</p>",
+    "kind": "Conversation",
+    "year": 2024,
+    "dateText": "21 January 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Le Figaro “Jeff Wall, l’homme invisible de Vancouver”<br></strong></span>9 February, 2024<br>©Valerie Duponchelle, Le Figaro<br></p>",
@@ -65,7 +75,12 @@
         "href": "/pdfs/Jeff-Wall-Le-Figaro-Valerie-Duponchelle-9II2024.pdf",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Le Figaro “Jeff Wall, l’homme invisible de Vancouver”",
+    "metaHtml": "<p>9 February, 2024<br>©Valerie Duponchelle, Le Figaro</p>",
+    "kind": "Press",
+    "year": 2024,
+    "dateText": "9 February 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\">‍<span class=\"highlight\"><strong>René Burri: In Deutschland <br>‍</strong></span>Kunsthalle Erfurt, Germany<br>until 11 February 2024<br>‍<br>René Burri 1933 - 2014<br>Member of Magnum Photo<br><br>Images: René Burri visiting the Chapel of Ronchamp, France, designed by Le Corbusier. René Burri<br>photographed Le Corbusier during construction of the chapel in the 1950s. C. Raman<br>Schlemmer, who accompanied Claude and René Burri to Ronchamp on 8 September 2013,<br>has been visiting the chapel since his childhood.<br><br>The Chapel Notre-Dame du Haut of Ronchamp is listed on the&nbsp;<a href=\"https://en.wikipedia.org/wiki/World_Heritage_Site\" class=\"schlemmer-link\">UNESCO&nbsp;World Heritage</a><span class=\"text-span-2\"> Site</span><br></p>",
@@ -91,7 +106,12 @@
         "href": "https://kunstmuseen.erfurt.de/km/de/service/aktuelles/ausstellungen/2023/145036.html",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "René Burri: In Deutschland",
+    "metaHtml": "<p>Kunsthalle Erfurt, Germany<br>until 11 February 2024<br><br>René Burri 1933 - 2014<br>Member of Magnum Photo<br><br>Images: René Burri visiting the Chapel of Ronchamp, France, designed by Le Corbusier. René Burri<br>photographed Le Corbusier during construction of the chapel in the 1950s. C. Raman<br>Schlemmer, who accompanied Claude and René Burri to Ronchamp on 8 September 2013,<br>has been visiting the chapel since his childhood.<br><br>The Chapel Notre-Dame du Haut of Ronchamp is listed on the&nbsp;<a href=\"https://en.wikipedia.org/wiki/World_Heritage_Site\" class=\"schlemmer-link\">UNESCO&nbsp;World Heritage</a><span> Site</span></p>",
+    "kind": "Exhibition",
+    "year": 2024,
+    "dateText": "Until 11 February 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>KIMSOOJA Unfolding Bottari </strong></span><br>Museum für Asiatische Kunst, Humboldt Forum, Berlin, Germany<br>until 19 February 2024<br><br>Photo: © C. Raman Schlemmer next to KimSooja's artwork \"To Breath: Mandala\", 2010 <br></p>",
@@ -105,7 +125,12 @@
       }
     ],
     "bodyHtml": "",
-    "detailLinks": []
+    "detailLinks": [],
+    "title": "KIMSOOJA Unfolding Bottari",
+    "metaHtml": "<p>Museum für Asiatische Kunst, Humboldt Forum, Berlin, Germany<br>until 19 February 2024<br><br>Photo: © C. Raman Schlemmer next to KimSooja's artwork \"To Breath: Mandala\", 2010</p>",
+    "kind": "Exhibition",
+    "year": 2024,
+    "dateText": "Until 19 February 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Katharina Schmidt, director emerita + Elena Filipovic designated director, Kunstmuseum Basel </strong></span><br>25 November 2023<br>&nbsp;<br>Photo: © C. Raman Schlemmer<br></p>",
@@ -120,7 +145,12 @@
     ],
     "bodyHtml": "<p class=\"schlemmer-text news spacebelow\"><span class=\"highlight\"><strong>Theaster Gates «Wir sagen Danke» Josef Helfenstein<br></strong></span>Kunstmuseum Basel<br>25 November 2023<br>Recording: &nbsp;© C. Raman Schlemmer<br></p>\n<div class=\"audio w-embed\"><audio controls=\"\" name=\"media\"><source src=\"https://api.substack.com/feed/podcast/139436968/bb90b2258f71b21922710ffd367cf359.mp3\" type=\"audio/mpeg\"></audio></div>",
     "audioEmbed": "<audio controls=\"\" name=\"media\"><source src=\"https://api.substack.com/feed/podcast/139436968/bb90b2258f71b21922710ffd367cf359.mp3\" type=\"audio/mpeg\"></audio>",
-    "detailLinks": []
+    "detailLinks": [],
+    "title": "Katharina Schmidt, director emerita + Elena Filipovic designated director, Kunstmuseum Basel",
+    "metaHtml": "<p>25 November 2023<br>&nbsp;<br>Photo: © C. Raman Schlemmer</p>",
+    "kind": "Conversation",
+    "year": 2023,
+    "dateText": "25 November 2023"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Charlemagne Palestine <br>\"Bibbidi-Bobbidi-Boo\"<br></strong></span>Meredith Rosen Gallery<br>Opens 4 November 202311 East 80th Street<br>New York, USA<br></p>",
@@ -139,7 +169,12 @@
         "href": "/pdfs/CM_MRG_PR.pdf",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Charlemagne Palestine \"Bibbidi-Bobbidi-Boo\"",
+    "metaHtml": "<p>Meredith Rosen Gallery<br>Opens 4 November 202311 East 80th Street<br>New York, USA</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "From 4 November 2023"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Wolfgang Laib<br>\"</strong>...e vidi cose che ridire né sa né può…\"</span><br>Galleria Lia Rumma <em><br></em>via Stilicone 19, Milan, Italy<em><br></em>25 October 2023 - 13 January 2024<br></p>",
@@ -158,7 +193,12 @@
         "href": "https://liarumma.com/exhibitions/e-vidi-cose-che-ridire-ne-sa-ne-puo",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Wolfgang Laib \"...e vidi cose che ridire né sa né può…\"",
+    "metaHtml": "<p>Galleria Lia Rumma <br>via Stilicone 19, Milan, Italy<br>25 October 2023 - 13 January 2024</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "25 October 2023 – 13 January 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Wolfgang Laib<br>\"</strong>Passageway\"<em><br>‍</em></span>Villa e Collezione Panza<br>Varese, Italy<br>27 October 2023 - 25 February 2024<br></p>",
@@ -178,7 +218,12 @@
         "href": "https://fondoambiente.it/il-fai/beni/a-villa-panza-wolfang-laib-passageway/",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Wolfgang Laib \"Passageway\"",
+    "metaHtml": "<p>Villa e Collezione Panza<br>Varese, Italy<br>27 October 2023 - 25 February 2024</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "27 October 2023 – 25 February 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>El Greco<em><br></em></strong></span>Palazzo Reale, Milan, Italy<br>11 October 2023 - 11 February 2024<br>‍<br>First El Greco (Domenikos Theotokópoulos) exhibition in Milan with rarely seen paintings<br></p>",
@@ -198,7 +243,12 @@
         "href": "https://www.palazzorealemilano.it/en/mostre/el-greco",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "El Greco",
+    "metaHtml": "<p>Palazzo Reale, Milan, Italy<br>11 October 2023 - 11 February 2024<br><br>First El Greco (Domenikos Theotokópoulos) exhibition in Milan with rarely seen paintings</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "11 October 2023 – 11 February 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>\"Picasso Sculptor. Matter and Body\"<br></strong></span>Guggenheim Bilbao, Spain<br>29 September 2023 – 14 January 2024<br>‍<br>Curated by Carmen Gimenez, this is the first exhibition of Pablo Picasso sculpture in Spain. The exhibition is part of the cycle of 50 exhibitions in the year of the 50<sup>th</sup> death anniversary of the artist, a French-Spanish collaboration. The exhibition originated at the Museo Picasso Malaga, Spain, 2023, supported by Picasso’s grandson Bernard Ruiz Picasso and his foundation.<br></p>",
@@ -218,7 +268,12 @@
         "href": "https://www.palazzorealemilano.it/en/mostre/el-greco",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "\"Picasso Sculptor. Matter and Body\"",
+    "metaHtml": "<p>Guggenheim Bilbao, Spain<br>29 September 2023 – 14 January 2024<br><br>Curated by Carmen Gimenez, this is the first exhibition of Pablo Picasso sculpture in Spain. The exhibition is part of the cycle of 50 exhibitions in the year of the 50<sup>th</sup> death anniversary of the artist, a French-Spanish collaboration. The exhibition originated at the Museo Picasso Malaga, Spain, 2023, supported by Picasso’s grandson Bernard Ruiz Picasso and his foundation.</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "29 September 2023 – 14 January 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Thomas Huber <br>\"Lago Maggiore\"<em><br>‍</em></strong></span>LAC<br>Piazza Bernardino Luini 6, Lugano, Switzerland<br>8 October 2023 – 28 January 2024<br></p>",
@@ -238,7 +293,12 @@
         "href": "https://www.luganolac.ch/lac/programma/evento~lac~23-24~masi~thomas-huber~.html",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Thomas Huber \"Lago Maggiore\"",
+    "metaHtml": "<p>LAC<br>Piazza Bernardino Luini 6, Lugano, Switzerland<br>8 October 2023 – 28 January 2024</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "8 October 2023 – 28 January 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Lyonel Feininger&nbsp;<br></strong></span>Schirn Kunsthalle <br>Römerberg, Frankfurt am Main, Germany <strong><br></strong>27 October 2023 – 18 February 2024<br>‍<br>The first major retrospective of the artist in Germany in over 25 years! <br></p>",
@@ -258,7 +318,12 @@
         "href": "https://www.schirn.de/en/exhibitions/2023/lyonel_feininger/",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Lyonel Feininger",
+    "metaHtml": "<p>Schirn Kunsthalle <br>Römerberg, Frankfurt am Main, Germany <br>27 October 2023 – 18 February 2024<br><br>The first major retrospective of the artist in Germany in over 25 years!</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "27 October 2023 – 18 February 2024"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Picasso El Greco</strong></span><br>Kunstmuseum Basel, Switzerland, 2022<br>Ed. Carmen Giménez, Josef Helfenstein<br><br>See catalogue of the exhibition: <br></p>",
@@ -269,7 +334,12 @@
         "href": "https://shop.kunstmuseumbasel.ch/en/product/51232",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Picasso El Greco",
+    "metaHtml": "<p>Kunstmuseum Basel, Switzerland, 2022<br>Ed. Carmen Giménez, Josef Helfenstein<br><br>See catalogue of the exhibition:</p>",
+    "kind": "Publication",
+    "year": 2022,
+    "dateText": "2022"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\">Analivia Cordeiro<strong> \"From Body to Code\"<br></strong></span>ZKM | center for art and media karlsruhe<br>28 <strong>January – 7 May, 2023</strong><br><br>Considered a pioneer in both video art and computer-based video dance as well as an innovator in body art, the Brazilian artist, dancer, and choreographer Analivia Cordeiro (*1954) has been developing since the early 1970s a continuous and intense work exploring the relationships between body, movement, visual and audiovisual art as well as media art.<br></p>",
@@ -295,7 +365,12 @@
         "href": "https://www.hirmerverlag.de/eu/titel-1-1/analivia_cordeiro-2477/",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Analivia Cordeiro \"From Body to Code\"",
+    "metaHtml": "<p>ZKM | center for art and media karlsruhe<br>28 <strong>January – 7 May, 2023</strong><br><br>Considered a pioneer in both video art and computer-based video dance as well as an innovator in body art, the Brazilian artist, dancer, and choreographer Analivia Cordeiro (*1954) has been developing since the early 1970s a continuous and intense work exploring the relationships between body, movement, visual and audiovisual art as well as media art.</p>",
+    "kind": "Exhibition",
+    "year": 2023,
+    "dateText": "28 January – 7 May 2023"
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Ukraine<br></strong></span><a href=\"https://asortymentna-kimnata.space/\" target=\"_blank\"><span class=\"highlight\"><strong>Working Room Asortymentna Kimnata</strong></span></a><span class=\"highlight\"><strong><br>‍<br></strong></span>Artist Residency Programme in Western Ukraine<br>Please support this artists' initiative and contribute<span class=\"text-span-2\"></span><br></p>",
@@ -306,6 +381,11 @@
         "href": "/pdfs/Asortymentna-Kimnata-Laboratory-Residence-Programme-Working-Room.pdf",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Ukraine",
+    "metaHtml": "<p><a href=\"https://asortymentna-kimnata.space/\" target=\"_blank\"><span><strong>Working Room Asortymentna Kimnata</strong></span></a><br>Artist Residency Programme in Western Ukraine<br>Please support this artists' initiative and contribute</p>",
+    "kind": "Initiative",
+    "year": null,
+    "dateText": "Ongoing"
   }
 ]

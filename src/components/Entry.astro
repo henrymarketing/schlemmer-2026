@@ -1,0 +1,429 @@
+---
+/**
+ * One row on Communiqué / Friends / We Remember.
+ * variant: 'row' (default) · 'lead' (large featured item) · 'memorial'
+ */
+interface Img {
+  src: string;
+  srcset?: string;
+  sizes?: string;
+  alt?: string;
+  width?: string;
+  caption?: string;
+  href?: string;
+}
+interface Props {
+  entry: {
+    title: string;
+    titleAlt?: string;
+    titleHref?: string;
+    metaHtml?: string;
+    bodyHtml?: string;
+    linksHtml?: string;
+    audioEmbed?: string;
+    images: Img[];
+    detailLinks: { href: string; label: string }[];
+    kind?: string;
+    dateText?: string;
+    lifespan?: string;
+    died?: number | null;
+    slug?: string;
+  };
+  variant?: 'row' | 'lead' | 'memorial';
+  headingLevel?: 2 | 3;
+}
+
+const { entry, variant = 'row', headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}`;
+const hasMedia = entry.images.length > 0;
+const isExternal = (href: string) => /^https?:/.test(href) && !href.includes('schlemmer.org');
+const internal = (href: string) => href.replace(/^https?:\/\/(www\.)?schlemmer\.org/, '') || '/';
+const linkLabel = (l: { label: string; href: string }) =>
+  l.label && l.label.toLowerCase() !== 'details' ? l.label : isExternal(l.href) ? 'More' : 'Read';
+---
+
+<article
+  class:list={['entry', `entry--${variant}`, { 'entry--text': !hasMedia }]}
+  id={entry.slug}
+  data-kind={entry.kind}
+>
+  {variant !== 'lead' && (
+    <div class="entry__rail">
+      {variant === 'memorial' ? (
+        <span class="entry__died num">{entry.died}</span>
+      ) : (
+        <>
+          {entry.dateText && <span class="entry__date num">{entry.dateText}</span>}
+          {entry.kind && <span class="entry__kind">{entry.kind}</span>}
+        </>
+      )}
+    </div>
+  )}
+
+  <div class="entry__main">
+    {variant === 'lead' && (
+      <p class="entry__lead-meta">
+        {entry.kind && <span class="entry__kind">{entry.kind}</span>}
+        {entry.dateText && <span class="entry__date num">{entry.dateText}</span>}
+      </p>
+    )}
+    <H class="entry__title">
+      {entry.titleHref ? (
+        <a href={entry.titleHref} target="_blank" rel="noopener noreferrer">{entry.title}</a>
+      ) : (
+        entry.title
+      )}
+      {entry.titleAlt && <span class="entry__alt" lang="ja">{entry.titleAlt}</span>}
+    </H>
+    {entry.lifespan && <p class="entry__life num">{entry.lifespan}</p>}
+
+    <div class="entry__text rich" data-clamp>
+      {entry.metaHtml && <Fragment set:html={entry.metaHtml} />}
+      {entry.bodyHtml && <Fragment set:html={entry.bodyHtml} />}
+      {entry.linksHtml && (
+        <div class="entry__names">
+          <p class="eyebrow">Names and links</p>
+          <Fragment set:html={entry.linksHtml} />
+        </div>
+      )}
+    </div>
+    <button type="button" class="entry__more" aria-expanded="false" hidden>
+      <span class="entry__more-open">Read more</span>
+      <span class="entry__more-close">Show less</span>
+    </button>
+
+    {entry.audioEmbed && <div class="entry__audio" set:html={entry.audioEmbed} />}
+
+    {entry.detailLinks.length > 0 && (
+      <div class="entry__links">
+        {entry.detailLinks.map((l) =>
+          isExternal(l.href) ? (
+            <a href={l.href} target="_blank" rel="noopener noreferrer" class="btn-line">
+              {linkLabel(l)} <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <a href={internal(l.href)} class="btn-line">
+              {linkLabel(l)} <span aria-hidden="true">→</span>
+            </a>
+          ),
+        )}
+      </div>
+    )}
+  </div>
+
+  {hasMedia && (
+    <div class:list={['entry__media', { 'entry__media--many': entry.images.length > 1 }]} data-gallery>
+      {entry.images.map((img, i) => (
+        <figure class:list={['entry__fig', { 'entry__fig--first': i === 0 }]}>
+          <img
+            src={img.src}
+            srcset={img.srcset}
+            sizes={i === 0 ? '(max-width: 767px) 92vw, 380px' : '(max-width: 767px) 45vw, 180px'}
+            alt={img.alt ?? ''}
+            loading="lazy"
+            decoding="async"
+            data-lightbox
+            data-caption={img.caption ?? img.alt}
+          />
+        </figure>
+      ))}
+    </div>
+  )}
+</article>
+
+<style>
+  .entry {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 22rem);
+    grid-template-areas: 'rail main media';
+    column-gap: 2.5rem;
+    row-gap: 1.25rem;
+    padding-block: 2.75rem;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+
+  .entry--text {
+    grid-template-columns: 9.5rem minmax(0, var(--measure));
+    grid-template-areas: 'rail main';
+  }
+
+  /* ─── Rail ─── */
+  .entry__rail {
+    grid-area: rail;
+    display: grid;
+    gap: 0.4rem;
+    padding-top: 0.3rem;
+  }
+
+  .entry__date {
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .entry__kind {
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+  }
+
+  .entry__died {
+    font-size: 2rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--ink-4);
+    letter-spacing: -0.01em;
+  }
+
+  /* ─── Main ─── */
+  .entry__main {
+    grid-area: main;
+    min-width: 0;
+  }
+
+  .entry__title {
+    font-family: var(--font);
+    font-size: var(--text-lg);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    margin: 0 0 0.9rem;
+    text-wrap: balance;
+  }
+
+  .entry__title a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+
+  .entry__alt {
+    display: block;
+    font-size: var(--text-md);
+    color: var(--ink-3);
+    margin-top: 0.2rem;
+  }
+
+  .entry__life {
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    margin: -0.4rem 0 1.1rem;
+  }
+
+  .entry__text {
+    max-width: var(--measure);
+    overflow-wrap: anywhere;
+  }
+
+  :global(.entry__text.is-clamped:not(.is-open)) {
+    max-block-size: 15lh;
+    overflow: clip;
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+
+  .entry__names {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+  }
+
+  .entry__names .eyebrow {
+    margin: 0 0 0.5rem;
+  }
+
+  .entry__more {
+    margin-top: 0.75rem;
+    padding: 0.35rem 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .entry__more[aria-expanded='true'] .entry__more-open,
+  .entry__more[aria-expanded='false'] .entry__more-close {
+    display: none;
+  }
+
+  .entry__audio {
+    margin-top: 1.25rem;
+  }
+
+  .entry__audio :global(audio) {
+    width: 100%;
+    max-width: 26rem;
+    color-scheme: dark;
+  }
+
+  .entry__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  /* ─── Media ─── */
+  .entry__media {
+    grid-area: media;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .entry__media--many {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .entry__media--many .entry__fig--first {
+    grid-column: 1 / -1;
+  }
+
+  .entry__fig {
+    margin: 0;
+    overflow: hidden;
+    background: #0d0d0d;
+  }
+
+  .entry__media--many .entry__fig:not(.entry__fig--first) img {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .entry__fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: scale 0.6s var(--ease), opacity 0.3s;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .entry__fig:hover img {
+      scale: 1.025;
+    }
+  }
+
+  /* ─── Lead (featured) ─── */
+  .entry--lead {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: 'media main';
+    column-gap: 3.5rem;
+    border-top: 0;
+    padding-top: 0.5rem;
+  }
+
+  .entry--lead.entry--text {
+    grid-template-columns: minmax(0, var(--measure));
+    grid-template-areas: 'main';
+  }
+
+  .entry__lead-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    align-items: baseline;
+    margin: 0 0 1rem;
+  }
+
+  .entry--lead .entry__title {
+    font-size: var(--text-xl);
+    line-height: 1.25;
+    margin-bottom: 1.25rem;
+  }
+
+  .entry--lead .entry__media--many {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .entry--lead .entry__fig--first {
+    background: none;
+  }
+
+  .entry--lead .entry__fig--first img {
+    width: auto;
+    max-width: 100%;
+    max-height: min(70vh, 38rem);
+    margin-inline: auto;
+  }
+
+  /* ─── Memorial ─── */
+  .entry--memorial .entry__title {
+    font-size: var(--text-xl);
+    font-weight: 300;
+    margin-bottom: 0.75rem;
+  }
+
+  .entry--memorial .entry__fig img {
+    filter: grayscale(1);
+    transition: filter 0.8s var(--ease), scale 0.6s var(--ease);
+  }
+
+  .entry--memorial .entry__fig:hover img,
+  .entry--memorial .entry__fig img:focus-visible {
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .entry--memorial .entry__fig img {
+      filter: none;
+    }
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 960px) {
+    .entry,
+    .entry--text {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+      grid-template-areas: 'rail rail' 'main media';
+    }
+
+    .entry--text {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'rail' 'main';
+    }
+
+    .entry__rail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      align-items: baseline;
+      padding-top: 0;
+    }
+
+    .entry__died {
+      font-size: var(--text-sm);
+      font-weight: 400;
+    }
+
+    .entry--lead {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'media' 'main';
+    }
+  }
+
+  @media (max-width: 640px) {
+    .entry,
+    .entry--text {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'rail' 'main' 'media';
+      padding-block: 2.25rem;
+    }
+
+    .entry--lead {
+      grid-template-areas: 'media' 'main';
+    }
+
+    .entry--lead .entry__media--many {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

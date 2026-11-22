@@ -16,7 +16,12 @@
         "href": "https://www.schlemmer.org/mizmorim-kammermusik-festival",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Mizmorim Kammermusik Festival",
+    "metaHtml": "<p>Basel, Switzerland<br>10-year jubilee<br>Review Music by C. Raman Schlemmer<br>24 – 31 January 2024</p>",
+    "slug": "mizmorim-kammermusik-festival",
+    "dateText": "24 – 31 January 2024",
+    "year": 2024
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Bernd Alois Zimmermann&nbsp;Die Soldaten<br>‍</strong></span>Review Music by C. Raman Schlemmer<br>18 January 2024<br></p>",
@@ -35,6 +40,11 @@
         "href": "https://www.schlemmer.org/die-soldaten",
         "label": "Details"
       }
-    ]
+    ],
+    "title": "Bernd Alois Zimmermann Die Soldaten",
+    "metaHtml": "<p>Review Music by C. Raman Schlemmer<br>18 January 2024</p>",
+    "slug": "die-soldaten",
+    "dateText": "18 January 2024",
+    "year": 2024
   }
 ]
