@@ -1,41 +1,197 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
 
-const html = readFileSync(resolve('src/data/html/imprint.html'), 'utf-8');
+// Wording from the previous page (src/data/html/imprint.html), restructured.
+const credits = [
+  { label: 'Photographs', value: '© Archiv C. Raman Schlemmer' },
+  { label: 'Images of works by Oskar Schlemmer', value: '© The Oskar Schlemmer Theatre Archives' },
+  { label: 'Copyright', value: '© 2025 C. Raman Schlemmer. All rights reserved. ® All artists and individuals' },
+  { label: 'Graphic Design', value: 'Werner Jeker', href: 'http://werner-jeker.ch' },
+  { label: 'Concept', value: 'Dimitria Barrows' },
+  { label: 'Website', value: 'henry.marketing', href: 'https://henry.marketing/' },
+];
 ---
 
-<Layout
-  title="Imprint"
-  description="Legal details, copyright information, and disclaimers."
-  currentPath="/imprint"
->
-  <main class="html-page">
-    <div set:html={html} />
+<Layout title="Imprint" description="Legal details, copyright information, and disclaimers." currentPath="/imprint">
+  <main class="page imprint">
+    <div class="page__inner">
+      <header class="imprint__head">
+        <p class="imprint__kicker">schlemmer.org</p>
+        <h1 class="imprint__title">Imprint</h1>
+      </header>
+
+      <section class="imprint__block" aria-labelledby="credits-h">
+        <h2 class="imprint__label" id="credits-h">Credits</h2>
+        <dl class="credits">
+          {credits.map((c) => (
+            <div>
+              <dt>{c.label}</dt>
+              <dd>{c.href ? <a href={c.href} target="_blank" rel="noopener noreferrer">{c.value}</a> : c.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="imprint__block" aria-labelledby="disclaimer-h">
+        <h2 class="imprint__label" id="disclaimer-h">Disclaimer</h2>
+        <div class="imprint__text rich">
+          <p>
+            The information provided on <a href="https://www.schlemmer.org/">schlemmer.org</a> is for general
+            informational purposes only. All the information on the Website is provided in good faith, however, we make
+            no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity,
+            reliability, availability, or completeness of any information on the Website.
+          </p>
+          <p>
+            Under no circumstance shall we have any liability to you for any loss or damage of any kind incurred as a
+            result of the use of the Website or reliance on any information provided on the Website. Your use of the
+            Website and your reliance on any information on the Website is solely at your own risk.
+          </p>
+          <h3>External Links Disclaimer</h3>
+          <p>
+            The Website may contain links to external websites that are not provided or maintained by or in any way
+            affiliated with us. Please note that we do not guarantee the accuracy, relevance, timeliness, or completeness
+            of any information on these external websites.
+          </p>
+          <h3>Opinions in Articles and Interviews Disclaimer</h3>
+          <p>
+            The views and opinions expressed in articles or other content posted by individual authors on this site are
+            solely those of the authors and do not necessarily reflect the official policy or position of
+            schlemmer.org. Schlemmer Archives is not responsible for any content provided by authors and assumes no
+            liability for any errors or omissions.
+          </p>
+          <h3>Professional Advice Disclaimer</h3>
+          <p>
+            The Website does not provide professional advice. The content on the Website is provided for general
+            informational purposes only and should not be considered as professional advice. It is important to consult
+            with qualified professionals for specific advice tailored to your situation.
+          </p>
+          <p>Please note that appraisals cannot be submitted through this website.</p>
+          <h3>Changes to Disclaimer</h3>
+          <p>
+            We reserve the right to update, change, or modify this disclaimer at any time. The updated disclaimer will
+            be posted on the Website, and your continued use of the Website constitutes your acceptance of the updated
+            disclaimer. This website uses cookies. By continuing to browse this site you are agreeing to our use of
+            cookies.
+          </p>
+        </div>
+      </section>
+
+      <section class="imprint__block" aria-labelledby="contact-h">
+        <h2 class="imprint__label" id="contact-h">Contact</h2>
+        <div class="imprint__text">
+          <p class="imprint__note">Any questions or concerns regarding this disclaimer, please contact us at:</p>
+          <address>
+            Secretariat<br />
+            Vadakyil<br />
+            Changaramkumarath<br />
+            Mullassery 68 09 05<br />
+            India
+          </address>
+          <p class="imprint__updated num">Last updated: 22 October, 2023</p>
+        </div>
+      </section>
+    </div>
   </main>
 </Layout>
 
 <style>
-  .html-page {
-    background: #000;
-    padding: 3rem 0 6rem;
+  .imprint__head {
+    margin-bottom: 3.5rem;
   }
 
-  .html-page :global(.w-layout-blockcontainer),
-  .html-page :global(.w-container) {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
-    box-sizing: border-box;
+  .imprint__kicker,
+  .imprint__label {
+    margin: 0 0 1rem;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .imprint__title {
+    font-family: var(--font);
+    font-size: clamp(2.2rem, 5.2vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .imprint__block {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, var(--measure));
+    gap: 2.5rem;
+    padding-block: 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .credits {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2.5rem;
+  }
+
+  .credits dt {
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    margin-bottom: 0.35rem;
+  }
+
+  .credits dd {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .credits a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .imprint__text {
+    font-size: var(--text-md);
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+
+  .imprint__text h3 {
+    margin: 1.75rem 0 0.4rem;
+    font-size: var(--text-md);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .imprint__note {
+    margin: 0 0 1rem;
+  }
+
+  address {
+    font-style: normal;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .imprint__updated {
+    margin: 1.5rem 0 0;
+    font-size: var(--text-sm);
+    color: var(--ink-4);
   }
 
   @media (max-width: 767px) {
-    .html-page :global(.w-layout-blockcontainer),
-    .html-page :global(.w-container) {
-      padding-left: 1.25rem;
-      padding-right: 1.25rem;
+    .imprint__block {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .credits {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

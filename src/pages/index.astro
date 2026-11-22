@@ -1,5 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import communique from '../data/communique.json';
+import triadic from '../data/timelines/triadic-ballet.json';
+
+const triadicImg = triadic.entries.find((e) => e.image)!.image!;
+const doors = [
+  { href: '/oskar-schlemmer', label: 'Oskar Schlemmer', sub: 'Work and Life', img: '/images/OS+Mask_Photo.jpg' },
+  { href: '/triadic-ballet', label: 'The Triadic Ballet', sub: '1922', img: `${triadicImg.base}-640.webp` },
+  { href: '/ute-jaina-schlemmer', label: 'Jaïna Schlemmer', sub: '1922 – 2009', img: '/images/J.Schlemmer85_3-watermark.jpg' },
+  { href: '/c-raman-schlemmer', label: 'C. Raman Schlemmer', sub: 'Curator and keeper of the archive', img: '/images/C-Raman-Schlemmer-Oskar-Schlemmer-Theater-estate-p-500.jpeg' },
+];
+const sections = [
+  { href: '/catalogue-raisonne', label: 'Catalogue Raisonné' },
+  { href: '/communique', label: 'Communiqué' },
+  { href: '/friends', label: 'Friends' },
+  { href: '/features', label: 'Features' },
+  { href: '/remember', label: 'We Remember' },
+  { href: '/authentication', label: 'Authentication' },
+];
+const latest = communique.filter((e) => e.year).slice(0, 3);
 ---
 
 <Layout
@@ -61,6 +80,48 @@ import Layout from '../layouts/Layout.astro';
       </div>
     </div>
   </main>
+
+  <section class="explore" aria-labelledby="explore-h">
+    <div class="explore__inner">
+      <h2 class="explore__label" id="explore-h">Explore</h2>
+
+      <ul class="doors" role="list">
+        {doors.map((d) => (
+          <li class="reveal">
+            <a href={d.href} class="door">
+              <span class="door__img"><img src={d.img} alt="" loading="lazy" decoding="async" /></span>
+              <span class="door__label">{d.label}</span>
+              <span class="door__sub">{d.sub}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <ul class="sections" role="list">
+        {sections.map((s) => (
+          <li><a href={s.href}>{s.label} <span aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
+
+      <div class="latest">
+        <div class="latest__head">
+          <h2 class="explore__label">Latest from Communiqué</h2>
+          <a href="/communique" class="latest__all">All news <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="latest__list" role="list">
+          {latest.map((e) => (
+            <li>
+              <a href="/communique">
+                <span class="latest__date num">{e.dateText}</span>
+                <span class="latest__kind">{e.kind}</span>
+                <span class="latest__title">{e.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
 </Layout>
 
 <style>
@@ -194,6 +255,179 @@ import Layout from '../layouts/Layout.astro';
     margin: 0;
   }
 
+  /* ─── Explore ───────────────────────────── */
+  .explore {
+    background: #000;
+    color: #fff;
+    font-family: var(--font);
+  }
+
+  .explore__inner {
+    max-width: calc(1100px - 6rem);
+    width: calc(100% - 6rem);
+    margin: 0 auto;
+    padding: 1rem 0 6rem;
+  }
+
+  .explore__label {
+    margin: 0 0 1.75rem;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .doors {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .door {
+    display: grid;
+    gap: 0.35rem;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .door__img {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #0d0d0d;
+    margin-bottom: 0.6rem;
+  }
+
+  .door__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(1);
+    transition: filter 0.7s var(--ease), scale 0.8s var(--ease);
+  }
+
+  .door:hover .door__img img,
+  .door:focus-visible .door__img img {
+    filter: none;
+    scale: 1.03;
+  }
+
+  .door__label {
+    font-size: var(--text-md);
+  }
+
+  .door__sub {
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+
+  .sections {
+    list-style: none;
+    margin: 3rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  .sections a {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-md);
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .sections a:hover {
+    color: #fff;
+    border-bottom-color: var(--line-strong);
+  }
+
+  .latest {
+    margin-top: 4.5rem;
+  }
+
+  .latest__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .latest__all {
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+
+  .latest__all:hover {
+    color: #fff;
+  }
+
+  .latest__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .latest__list a {
+    display: grid;
+    grid-template-columns: 11rem 7rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .latest__list a:hover .latest__title {
+    color: #fff;
+  }
+
+  .latest__date {
+    font-size: var(--text-sm);
+  }
+
+  .latest__kind {
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+  }
+
+  .latest__title {
+    font-size: var(--text-md);
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door__img img {
+      filter: none;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .doors {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sections {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   /* ─── Mobile ────────────────────────────── */
   @media (max-width: 767px) {
     .hero {
@@ -237,6 +471,19 @@ import Layout from '../layouts/Layout.astro';
     .hero__body {
       font-size: 0.875rem;
       max-width: none;
+    }
+
+    .explore__inner {
+      width: calc(100% - 2.5rem);
+    }
+
+    .sections {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .latest__list a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
     }
   }
 </style>

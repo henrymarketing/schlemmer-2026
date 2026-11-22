@@ -1,10 +1,56 @@
 ---
+const year = new Date().getFullYear();
 ---
-<section class="footer-section">
-  <div class="w-layout-blockcontainer triadic-ballet-container w-container">
-    <p class="copyright">
-      © 2026 C. Raman Schlemmer ® All Rights Reserved.{' '}
-      <a href="/imprint" class="schlemmer-link">Imprint</a>.
-    </p>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__copy">© {year} C. Raman Schlemmer ® All Rights Reserved.</p>
+    <nav class="site-footer__nav" aria-label="Footer">
+      <a href="/authentication">Authentication</a>
+      <a href="/imprint">Imprint</a>
+    </nav>
   </div>
-</section>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    font-family: var(--font);
+  }
+
+  .site-footer__inner {
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: 2rem var(--gutter) 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .site-footer__copy {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+
+  .site-footer__nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .site-footer__nav a {
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .site-footer__nav a:hover {
+    color: var(--ink);
+  }
+</style>

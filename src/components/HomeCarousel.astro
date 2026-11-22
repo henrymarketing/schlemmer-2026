@@ -24,7 +24,7 @@ interface Props {
 const { slides } = Astro.props;
 ---
 
-<section class="cs-section">
+<section class="cs-section" aria-roledescription="carousel" aria-label="Works by Oskar Schlemmer">
   <div class="cs-slider" id="carousel">
 
     <div class="cs-track" id="carousel-track">
@@ -39,6 +39,8 @@ const { slides } = Astro.props;
           <article
             class={`cs-slide${isFirst ? ' cs-slide--active' : ''}`}
             aria-hidden={!isFirst ? 'true' : undefined}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${slides.length}`}
             data-bg={slide.bgColor ?? '#000'}
           >
             {isSplit ? (
@@ -77,65 +79,116 @@ const { slides } = Astro.props;
     <button class="cs-arrow cs-arrow--prev" id="carousel-prev" aria-label="Previous slide">‹</button>
     <button class="cs-arrow cs-arrow--next" id="carousel-next" aria-label="Next slide">›</button>
 
-    <!-- Dots always at bottom-center -->
+    <!-- Controls: pause/play, dots, counter; progress line above -->
+    <div class="cs-progress" aria-hidden="true"><span id="carousel-progress"></span></div>
     <div class="cs-dots" id="carousel-dots">
+      <button class="cs-pause" id="carousel-pause" type="button" aria-label="Pause slideshow" aria-pressed="false">
+        <span class="cs-pause__icon" aria-hidden="true"></span>
+      </button>
       {slides.map((_, i) => (
         <button
           class={`carousel-dot${i === 0 ? ' active' : ''}`}
           aria-label={`Go to slide ${i + 1}`}
+          aria-current={i === 0 ? 'true' : undefined}
           data-index={i}
         />
       ))}
+      <span class="cs-count num" aria-hidden="true"><span id="carousel-current">1</span> / {slides.length}</span>
     </div>
+    <p class="cs-live" id="carousel-live" aria-live="polite"></p>
 
   </div>
 </section>
 
 <script>
-  const track   = document.getElementById('carousel-track')!;
+  const track = document.getElementById('carousel-track')!;
   const section = track.closest('.cs-section') as HTMLElement;
-  const dots    = document.querySelectorAll('.carousel-dot');
-  const slides  = document.querySelectorAll<HTMLElement>('.cs-slide');
-  const total   = slides.length;
-  let current   = 0;
-  let paused    = false;
-  let timer: ReturnType<typeof setInterval>;
+  const dots = document.querySelectorAll<HTMLButtonElement>('.carousel-dot');
+  const slides = document.querySelectorAll<HTMLElement>('.cs-slide');
+  const pauseBtn = document.getElementById('carousel-pause') as HTMLButtonElement;
+  const progress = document.getElementById('carousel-progress')!;
+  const counter = document.getElementById('carousel-current')!;
+  const live = document.getElementById('carousel-live')!;
+  const total = slides.length;
+  const DELAY = 10000;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function setSectionBg(slide: HTMLElement) {
-    section.style.backgroundColor = slide.dataset.bg ?? '#000';
-  }
+  let current = 0;
+  let userPaused = reduced; // no autoplay for reduced-motion users
+  let hoverPaused = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-  function goTo(idx: number) {
+  function goTo(idx: number, announce = false) {
     slides[current].classList.remove('cs-slide--active');
     slides[current].setAttribute('aria-hidden', 'true');
     dots[current].classList.remove('active');
+    dots[current].removeAttribute('aria-current');
     current = (idx + total) % total;
     slides[current].classList.add('cs-slide--active');
     slides[current].removeAttribute('aria-hidden');
     dots[current].classList.add('active');
-    setSectionBg(slides[current]);
+    dots[current].setAttribute('aria-current', 'true');
+    section.style.backgroundColor = slides[current].dataset.bg ?? '#000';
+    counter.textContent = String(current + 1);
+    if (announce) live.textContent = `Slide ${current + 1} of ${total}`;
+    schedule();
   }
 
-  setSectionBg(slides[current]);
+  const running = () => !userPaused && !hoverPaused && !document.hidden;
 
-  function resetTimer() {
-    clearInterval(timer);
-    timer = setInterval(() => { if (!paused) goTo(current + 1); }, 10000);
+  function schedule() {
+    clearTimeout(timer);
+    // restart the progress line
+    progress.classList.remove('is-running');
+    void progress.offsetWidth;
+    if (!running()) return;
+    progress.style.animationDuration = `${DELAY}ms`;
+    progress.classList.add('is-running');
+    timer = setTimeout(() => goTo(current + 1), DELAY);
   }
 
-  track.addEventListener('mouseenter', () => { paused = true; });
-  track.addEventListener('mouseleave', () => { paused = false; });
+  function setPaused(p: boolean) {
+    userPaused = p;
+    pauseBtn.setAttribute('aria-pressed', String(p));
+    pauseBtn.setAttribute('aria-label', p ? 'Play slideshow' : 'Pause slideshow');
+    pauseBtn.classList.toggle('is-paused', p);
+    schedule();
+  }
 
-  document.getElementById('carousel-prev')!.addEventListener('click', () => { goTo(current - 1); resetTimer(); });
-  document.getElementById('carousel-next')!.addEventListener('click', () => { goTo(current + 1); resetTimer(); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { goTo(i); resetTimer(); }));
+  section.style.backgroundColor = slides[0].dataset.bg ?? '#000';
+  setPaused(userPaused);
 
+  pauseBtn.addEventListener('click', () => setPaused(!userPaused));
+  track.addEventListener('mouseenter', () => { hoverPaused = true; schedule(); });
+  track.addEventListener('mouseleave', () => { hoverPaused = false; schedule(); });
+  section.addEventListener('focusin', () => { hoverPaused = true; schedule(); });
+  section.addEventListener('focusout', (e) => {
+    if (!section.contains(e.relatedTarget as Node)) { hoverPaused = false; schedule(); }
+  });
+  document.addEventListener('visibilitychange', schedule);
+
+  document.getElementById('carousel-prev')!.addEventListener('click', () => goTo(current - 1, true));
+  document.getElementById('carousel-next')!.addEventListener('click', () => goTo(current + 1, true));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i, true)));
+
+  // Arrow keys, but not while a dialog (menu, lightbox) is open or the user is typing
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { goTo(current + 1); resetTimer(); }
-    if (e.key === 'ArrowLeft')  { goTo(current - 1); resetTimer(); }
+    if (document.querySelector('dialog[open]')) return;
+    if ((e.target as Element).closest?.('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'ArrowRight') goTo(current + 1, true);
+    if (e.key === 'ArrowLeft') goTo(current - 1, true);
   });
 
-  resetTimer();
+  // Swipe
+  let x0: number | null = null;
+  track.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+  track.addEventListener('pointerup', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1), true);
+  });
+  track.style.touchAction = 'pan-y';
 </script>
 
 <style>
@@ -285,8 +338,15 @@ const { slides } = Astro.props;
   .cs-body--caption {
     margin-top: 1.5rem;
     text-align: center;
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.6);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .cs-body--caption :global(.schlemmer-text) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    margin: 0;
   }
 
   .cs-body--caption :global(strong) {
@@ -320,6 +380,86 @@ const { slides } = Astro.props;
     color: rgba(255, 255, 255, 0.85);
   }
 
+  .cs-progress {
+    position: absolute;
+    left: 50%;
+    bottom: 3.6rem;
+    width: min(16rem, 60vw);
+    height: 1px;
+    translate: -50% 0;
+    background: rgba(255, 255, 255, 0.15);
+    overflow: hidden;
+  }
+
+  .cs-progress span {
+    display: block;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.7);
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  .cs-progress span:global(.is-running) {
+    animation: cs-progress linear forwards;
+  }
+
+  @keyframes cs-progress {
+    to { scale: 1 1; }
+  }
+
+  .cs-pause {
+    width: 2rem;
+    height: 2rem;
+    display: inline-grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-right: 0.5rem;
+    cursor: pointer;
+    color: #fff;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .cs-pause:hover,
+  .cs-pause:focus-visible {
+    opacity: 1;
+  }
+
+  /* pause icon: two bars; play icon: triangle */
+  .cs-pause__icon {
+    width: 0.6rem;
+    height: 0.7rem;
+    border-left: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+
+  .cs-pause:global(.is-paused) .cs-pause__icon {
+    width: 0;
+    height: 0;
+    border-right: 0;
+    border-left: 0.6rem solid currentColor;
+    border-top: 0.38rem solid transparent;
+    border-bottom: 0.38rem solid transparent;
+  }
+
+  .cs-count {
+    white-space: nowrap;
+    margin-left: 0.75rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .cs-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .cs-arrow--prev { left: 0.5rem; }
   .cs-arrow--next { right: 0.5rem; }
 
@@ -331,6 +471,7 @@ const { slides } = Astro.props;
     transform: translateX(-50%);
     z-index: 10;
     display: flex;
+    align-items: center;
     gap: 0.5rem;
   }
 

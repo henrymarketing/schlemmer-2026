@@ -7,6 +7,13 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { load as cheerioLoad } from 'cheerio';
 
+// src/data is now hand-curated (normalised fields, timelines, fixes, renames).
+// Re-running this one-off Webflow import would overwrite all of it.
+if (!process.argv.includes('--overwrite-curated-data')) {
+  console.error('extract-content: src/data is hand-curated now. Pass --overwrite-curated-data to clobber it anyway.');
+  process.exit(1);
+}
+
 const SCRAPED = path.resolve('schlemmer_scraped');
 const DATA_DIR = path.resolve('src/data');
 const HTML_DIR = path.resolve('src/data/html');

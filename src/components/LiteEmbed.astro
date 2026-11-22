@@ -1,0 +1,179 @@
+---
+/**
+ * Click-to-load video. Renders a typographic (or image) poster as a plain link to
+ * the video; with JS, a click swaps in the player iframe. No third-party requests
+ * until the visitor asks for the video.
+ */
+interface Props {
+  title: string;
+  provider: 'YouTube' | 'Vimeo' | 'Panopto';
+  embed: string; // iframe src
+  href: string; // watch page (no-JS fallback)
+  meta?: string;
+  poster?: string;
+  ratio?: string; // CSS aspect-ratio
+}
+const { title, provider, embed, href, meta, poster, ratio = '16 / 9' } = Astro.props;
+---
+
+<figure class="lite" style={`--ratio:${ratio}`}>
+  <a
+    class:list={['lite__poster', { 'lite__poster--img': !!poster }]}
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-embed={embed}
+    data-title={title}
+  >
+    {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
+    <span class="lite__play" aria-hidden="true"></span>
+    <span class="lite__provider">{provider}</span>
+    <span class="visually-hidden">Play video: {title}</span>
+  </a>
+  <figcaption class="lite__cap">
+    <span class="lite__title">{title}</span>
+    {meta && <span class="lite__meta">{meta}</span>}
+  </figcaption>
+</figure>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[data-embed]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const iframe = document.createElement('iframe');
+    const src = new URL(a.dataset.embed!, location.href);
+    src.searchParams.set('autoplay', '1');
+    iframe.src = src.toString();
+    iframe.title = a.dataset.title ?? 'Video';
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+    iframe.allowFullscreen = true;
+    iframe.className = 'lite__frame';
+    a.replaceWith(iframe);
+    iframe.focus();
+  });
+</script>
+
+<style>
+  .lite {
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .lite__poster,
+  .lite :global(.lite__frame) {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    border: 0;
+    background: #0b0b0b;
+  }
+
+  .lite__poster {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.3s;
+  }
+
+  .lite__poster img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    transition: opacity 0.4s, scale 0.8s var(--ease);
+  }
+
+  .lite__poster:hover {
+    border-color: var(--line-strong);
+  }
+
+  .lite__poster--img:hover img {
+    opacity: 0.75;
+  }
+
+  /* play mark: a thin circle with a triangle */
+  .lite__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4rem;
+    height: 4rem;
+    translate: -50% -50%;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    transition: scale 0.3s var(--ease), background-color 0.3s;
+  }
+
+  .lite__play::after {
+    content: '';
+    position: absolute;
+    left: 54%;
+    top: 50%;
+    translate: -50% -50%;
+    border-left: 0.85rem solid var(--ink);
+    border-top: 0.55rem solid transparent;
+    border-bottom: 0.55rem solid transparent;
+    transition: border-left-color 0.3s;
+  }
+
+  .lite__poster:hover .lite__play,
+  .lite__poster:focus-visible .lite__play {
+    scale: 1.08;
+    background: var(--ink);
+  }
+
+  .lite__poster:hover .lite__play::after,
+  .lite__poster:focus-visible .lite__play::after {
+    border-left-color: var(--bg);
+  }
+
+  .lite__provider {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.85rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .lite__cap {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    text-align: left;
+  }
+
+  .lite__title {
+    font-size: var(--text-md);
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .lite__meta {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lite__play {
+      transition: none;
+    }
+  }
+</style>

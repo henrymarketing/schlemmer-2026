@@ -26,9 +26,11 @@ interface Props {
   milestones?: Milestone[];
   /** Override the portrait found in the scraped page */
   portrait?: { src: string; srcset?: string; alt: string; caption?: string };
+  /** Render leftover scraped HTML after the intro (off when the page supplies its own sections) */
+  legacyExtra?: boolean;
 }
 
-const { slug, title, description, eyebrow, subtitle, life, lifeLabel, timelineTitle, milestones, portrait: portraitOverride } = Astro.props;
+const { slug, title, description, eyebrow, subtitle, life, lifeLabel, timelineTitle, milestones, portrait: portraitOverride, legacyExtra = true } = Astro.props;
 const profile = readProfile(slug);
 const timelines = import.meta.glob('../data/timelines/*.json', { eager: true, import: 'default' });
 const timeline = timelines[`../data/timelines/${slug}.json`] as any;
@@ -112,7 +114,7 @@ const kicker = eyebrow ?? (life ? `${life[0]} – ${life[1]}` : undefined);
         </section>
       )}
 
-      {profile.extraHtml && <section class="profile__extra rich" set:html={profile.extraHtml} />}
+      {legacyExtra && profile.extraHtml && <section class="profile__extra rich" set:html={profile.extraHtml} />}
       <slot />
 
       <Chronicle timeline={timeline} title={timelineTitle} life={life} lifeLabel={lifeLabel} />

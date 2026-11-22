@@ -39,41 +39,33 @@ const navItems = [
   </div>
 </header>
 
-<nav id="nav-overlay" class="nav-overlay" aria-label="Site navigation" aria-hidden="true">
-  <button id="nav-close" class="nav-overlay__close" aria-label="Close navigation">×</button>
-  {navItems.map(({ href, label }) => (
-    <a
-      href={href}
-      class="nav-overlay__item"
-      aria-current={currentPath === href ? 'page' : undefined}
-    >
-      {label}
-    </a>
-  ))}
-</nav>
+<dialog id="nav-overlay" class="nav-overlay" aria-label="Site navigation" closedby="any">
+  <form method="dialog">
+    <button class="nav-overlay__close" aria-label="Close navigation">×</button>
+  </form>
+  <nav aria-label="Site">
+    {navItems.map(({ href, label }, i) => (
+      <a
+        href={href}
+        class="nav-overlay__item"
+        style={`--i:${i}`}
+        aria-current={currentPath === href ? 'page' : undefined}
+      >
+        {label}
+      </a>
+    ))}
+  </nav>
+</dialog>
 
 <script>
-  const toggle  = document.getElementById('nav-toggle')!;
-  const overlay = document.getElementById('nav-overlay')!;
-  const close   = document.getElementById('nav-close')!;
+  const toggle = document.getElementById('nav-toggle')!;
+  const dialog = document.getElementById('nav-overlay') as HTMLDialogElement;
 
-  function openNav() {
-    overlay.classList.add('open');
-    overlay.removeAttribute('aria-hidden');
+  toggle.addEventListener('click', () => {
+    dialog.showModal();
     toggle.setAttribute('aria-expanded', 'true');
-    close.focus();
-  }
-  function closeNav() {
-    overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden', 'true');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.focus();
-  }
-
-  toggle.addEventListener('click', openNav);
-  close.addEventListener('click', closeNav);
-  overlay.querySelectorAll('a').forEach(a => a.addEventListener('click', closeNav));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNav(); });
+  });
+  dialog.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
 </script>
 
 <style>
@@ -129,8 +121,98 @@ const navItems = [
     padding: 5px 0;
   }
 
-  /* ─── Overlay — styles live in globals.css ── */
-  /* (.nav-overlay, .nav-overlay.open, .nav-overlay__item, .nav-overlay__close) */
+  /* ─── Overlay (native <dialog>) ─────────────── */
+  .nav-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 0 5vw;
+    background: #000;
+    color: #fff;
+    overscroll-behavior: contain;
+  }
+
+  .nav-overlay[open] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .nav-overlay::backdrop {
+    background: #000;
+  }
+
+  .nav-overlay nav {
+    display: grid;
+  }
+
+  .nav-overlay__item {
+    font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #fff;
+    text-decoration: none;
+    transition: color 0.2s, padding-left 0.3s var(--ease);
+  }
+
+  .nav-overlay__item:first-child {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .nav-overlay__item:hover,
+  .nav-overlay__item:focus-visible {
+    color: rgba(255, 255, 255, 0.55);
+    padding-left: 0.75rem;
+  }
+
+  .nav-overlay__close {
+    position: absolute;
+    top: 1.5rem;
+    right: 2rem;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2.25rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .nav-overlay__close:hover,
+  .nav-overlay__close:focus-visible {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-overlay[open] {
+      transition: opacity 0.22s var(--ease);
+    }
+
+    .nav-overlay[open] .nav-overlay__item {
+      transition: opacity 0.4s var(--ease), translate 0.5s var(--ease), color 0.2s, padding-left 0.3s var(--ease);
+      transition-delay: calc(var(--i) * 35ms), calc(var(--i) * 35ms), 0s, 0s;
+    }
+
+    @starting-style {
+      .nav-overlay[open] {
+        opacity: 0;
+      }
+
+      .nav-overlay[open] .nav-overlay__item {
+        opacity: 0;
+        translate: 0 0.75rem;
+      }
+    }
+  }
 
   /* Active page link dims in overlay */
   .nav-overlay__item[aria-current="page"] {

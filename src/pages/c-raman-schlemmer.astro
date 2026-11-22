@@ -1,5 +1,93 @@
 ---
 import ProfilePage from '../layouts/ProfilePage.astro';
+import LiteEmbed from '../components/LiteEmbed.astro';
+
+// Wording from the previous page (src/data/html/c-raman-schlemmer.html), restructured.
+const press = [
+  {
+    outlet: 'Nikkei Shimbun Tokyo, Japan, Evening Edition',
+    note: '“The world’s largest financial newspaper, with a daily circulation exceeding 1.73 million copies”',
+    title: 'Column by Ryu Niimi | “A Revered Friend Who Dislikes His Homeland”',
+    date: 'Print published: 18 September 2024',
+    image: '/images/Nikkei-Shimbun-Tokyo-Japan-evening-edition-column-Ryu-Niimi.jpg',
+    alt: 'Nikkei Shimbun, Tokyo, Japan, Evening Edition — column by Ryu Niimi',
+    links: [{ label: 'English translation', href: '/pdfs/Nihon-Keizai-Shimbun-Nikkei-Tokyo-Japan-Evening-Edition.pdf' }],
+  },
+  {
+    outlet: 'Українська правда | Ukrainian Truth',
+    title: 'Interview with Olga Dudenko, during C. Raman Schlemmer’s visit to Ukraine',
+    date: '9 September 2024',
+    image: '/images/Ukrainian-truth-interview-c-raman-schlemmer.png',
+    alt: 'Ukrainian Truth interview with C. Raman Schlemmer',
+    links: [
+      { label: 'Article', href: 'https://life.pravda.com.ua/culture/raman-shlemmer-u-kiyevi-rozirvav-spivpracyu-z-rosiyeyu-i-dumaye-pro-performans-v-ukrajini-303612/index.amp' },
+      { label: 'English translation', href: '/pdfs/Pravsa-Kiew-Interview-C-Raman-Schlemmer.pdf' },
+    ],
+  },
+  {
+    outlet: 'one33seven',
+    title: 'Interview with Dimitria Barrows',
+    date: '24 April 2024',
+    image: '/images/Raman-Schlemmer-interview-on-one33seven-Oskar-Schlemmer.jpg',
+    alt: 'C. Raman Schlemmer interview with Dimitria Barrows on one33seven',
+    links: [{ label: 'Interview', href: 'https://www.one33seven.com/people/oskar-schlemmer' }],
+  },
+  {
+    outlet: 'The Hindu',
+    title: '“Melding Histories”',
+    image: '/images/C-Raman-Schlemmer-interview-the-hindu-Melding-Histories.jpg',
+    alt: 'C. Raman Schlemmer interview “Melding Histories” in The Hindu',
+    links: [{ label: 'Article (PDF)', href: '/pdfs/C-Raman-Schlemmer-Melding-Histories-article.pdf' }],
+  },
+  {
+    outlet: 'Interview',
+    title: '“Ancestor Worship in Modern Art”',
+    image: '/images/C.-Raman-Schlemmer-interview-Ancestor-worship-in-modern-art.jpg',
+    alt: 'C. Raman Schlemmer — Ancestor Worship in Modern Art interview',
+    links: [{ label: 'Interview (PDF)', href: '/pdfs/C-Raman-Schlemmer-interview-Ancestor-worship-in-modern-art.pdf' }],
+  },
+];
+
+const films = [
+  {
+    title: 'Webinar: Remembering Kristallnacht — Lecture by C. Raman Schlemmer',
+    meta: 'University of Pittsburgh, 9 November 2023 · Raman Schlemmer’s part starts at 0:53:54',
+    provider: 'Panopto' as const,
+    embed: 'https://pitt.hosted.panopto.com/Panopto/Pages/Embed.aspx?id=4a517451-3897-49d3-9af2-b0b600e2297d&v=1&start=3234',
+    href: 'https://pitt.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=4a517451-3897-49d3-9af2-b0b600e2297d&start=3234',
+  },
+  {
+    title: '“HERAUSRAGEND! Das Relief von Rodin bis Taeuber-Arp” at Hamburger Kunsthalle with C. Raman Schlemmer',
+    provider: 'YouTube' as const,
+    embed: 'https://www.youtube-nocookie.com/embed/V6d-CqE94A8',
+    href: 'https://www.youtube.com/watch?v=V6d-CqE94A8',
+  },
+  {
+    title: 'Raman Schlemmer Interview (Theater Basel)',
+    provider: 'Vimeo' as const,
+    embed: 'https://player.vimeo.com/video/889456670?h=6b41277edb&dnt=1',
+    href: 'https://vimeo.com/889456670/6b41277edb',
+  },
+  {
+    title: 'Max Ernst Exhibition. My Favorite Work (C. Raman Schlemmer)',
+    provider: 'YouTube' as const,
+    embed: 'https://www.youtube-nocookie.com/embed/IgztY-eMqqA',
+    href: 'https://www.youtube.com/watch?v=IgztY-eMqqA',
+  },
+  {
+    title: 'Ohren Auf! 100 Jahre Donaueschinger Musiktage',
+    provider: 'Vimeo' as const,
+    embed: 'https://player.vimeo.com/video/742004331?dnt=1',
+    href: 'https://vimeo.com/742004331',
+    poster: '/images/Ohren-auf-!-100-Jahre-Donaueschinger-Musiktage-Einladung.jpg',
+  },
+  {
+    title: 'Film',
+    provider: 'Vimeo' as const,
+    embed: 'https://player.vimeo.com/video/395220982?h=ec4ddd9523&dnt=1',
+    href: 'https://vimeo.com/395220982/ec4ddd9523',
+  },
+];
 ---
 
 <ProfilePage
@@ -7,6 +95,7 @@ import ProfilePage from '../layouts/ProfilePage.astro';
   title="C. Raman Schlemmer"
   description="C. Raman Schlemmer, curator and keeper of The Oskar Schlemmer Theatre Estate and Archives."
   eyebrow="Curator and keeper of the archive"
+  legacyExtra={false}
   portrait={{
     src: '/images/C-Raman-Schlemmer-Oskar-Schlemmer-Theater-estate.jpeg',
     srcset:
@@ -14,4 +103,180 @@ import ProfilePage from '../layouts/ProfilePage.astro';
     alt: 'C. Raman Schlemmer next to a painting by Oskar Schlemmer',
     caption: 'C. Raman Schlemmer — Oskar Schlemmer Theatre Estate Archives',
   }}
-/>
+>
+  <section class="rs" aria-labelledby="press-h">
+    <h2 class="rs__title" id="press-h">Press &amp; interviews</h2>
+    <div class="press" data-gallery>
+      {press.map((p) => (
+        <article class="press__item reveal">
+          <div class="press__img">
+            <img src={p.image} alt={p.alt} loading="lazy" decoding="async" data-lightbox data-caption={`${p.outlet} — ${p.title}`} />
+          </div>
+          <div class="press__body">
+            <p class="press__outlet">{p.outlet}</p>
+            <h3 class="press__headline">{p.title}</h3>
+            {p.note && <p class="press__note">{p.note}</p>}
+            {p.date && <p class="press__date num">{p.date}</p>}
+            <p class="press__links">
+              {p.links.map((l) => {
+                const ext = /^https?:/.test(l.href);
+                return (
+                  <a href={l.href} target="_blank" rel={ext ? 'noopener noreferrer' : undefined}>
+                    {l.label} <span aria-hidden="true">{ext ? '↗' : '↓'}</span>
+                  </a>
+                );
+              })}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="rs" aria-labelledby="film-h">
+    <h2 class="rs__title" id="film-h">Lectures &amp; film</h2>
+
+    <div class="film-feature">
+      <LiteEmbed {...films[0]} />
+      <p class="film-feature__text">
+      The Department of German and the Jewish Studies Program for this timely commemorative event organized by
+      Professor Dr. Amy Colin. Students from her German studies seminars will read Paul Celan’s “Die Todesfuge” (Death
+      Fugue) in Michael Hamburger’s English translation and present the work of Jewish artists who survived the
+      Holocaust. Anthropologist C. Raman Schlemmer discusses the persecution of the famous avant-garde artist Oskar
+      Schlemmer in Nazi Germany and his reception today.
+      </p>
+    </div>
+    <div class="films">
+      {films.slice(1).map((f) => <LiteEmbed {...f} />)}
+    </div>
+  </section>
+</ProfilePage>
+
+<style>
+  .rs {
+    margin-top: 5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .rs__title {
+    margin: 0 0 2rem;
+    font-family: var(--font);
+    font-size: var(--text-xl);
+    font-weight: 300;
+  }
+
+  .film-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+    margin-bottom: 3.5rem;
+  }
+
+  .film-feature__text {
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 860px) {
+    .film-feature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ─── Press ─── */
+  .press {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 3rem 2.5rem;
+  }
+
+  .press__item {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 1.1rem;
+  }
+
+  .press__img {
+    aspect-ratio: 4 / 3;
+    background: #0d0d0d;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .press__img img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: scale 0.7s var(--ease);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .press__img:hover img {
+      scale: 1.03;
+    }
+  }
+
+  .press__body {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+
+  .press__outlet {
+    margin: 0;
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .press__headline {
+    margin: 0;
+    font-family: var(--font);
+    font-size: var(--text-md);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .press__note,
+  .press__date {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  .press__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0.4rem 0 0;
+  }
+
+  .press__links a {
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 0.15rem;
+    transition: border-color 0.2s;
+  }
+
+  .press__links a:hover {
+    border-color: var(--ink);
+  }
+
+  /* ─── Films ─── */
+  .films {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 2.75rem 2.5rem;
+  }
+</style>
