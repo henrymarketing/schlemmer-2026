@@ -1,6 +1,6 @@
 [
   {
-    "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\">Save the Oskar Schlemmer Studio for Future Generation<br></span>Please read, sign and share the petition:&nbsp;<br></p>",
+    "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\">Save the Oskar Schlemmer Studio for Future Generations<br></span>Please read, sign and share the petition:&nbsp;<br></p>",
     "images": [],
     "bodyHtml": "",
     "detailLinks": [
@@ -9,11 +9,35 @@
         "label": "Details"
       }
     ],
-    "title": "Save the Oskar Schlemmer Studio for Future Generation",
+    "title": "Save the Oskar Schlemmer Studio for Future Generations",
     "metaHtml": "<p>Please read, sign and share the petition:</p>",
     "kind": "Petition",
     "year": null,
     "dateText": "Ongoing"
+  },
+  {
+    "slug": "harare-lecture-2026",
+    "title": "Oskar Schlemmer Lecture 2026",
+    "kind": "Talk",
+    "year": 2026,
+    "dateText": "27 November 2026",
+    "place": "National Gallery of Zimbabwe, Harare",
+    "featureUntil": "2026-11-27",
+    "ogImage": "/images/harare-lecture-flyer-og.jpg",
+    "summary": "A lecture by C. Raman Schlemmer on Oskar Schlemmer — artist, choreographer and Bauhaus Master — at the National Gallery of Zimbabwe, Harare, 27 November 2026.",
+    "metaHtml": "<p>National Gallery of Zimbabwe, Harare</p>",
+    "bodyHtml": "<p>A lecture by C.&nbsp;Raman Schlemmer at the National Gallery of Zimbabwe, Harare, on 27&nbsp;November&nbsp;2026.</p><p>Possibly the first lecture in Africa devoted to the life and work of Oskar Schlemmer, the artist, choreographer and Bauhaus Master.</p><p>Conceived as a personal educational contribution to students, artists and the wider cultural community in Zimbabwe, this initiative is offered by C.&nbsp;Raman Schlemmer in the spirit of sharing knowledge, oral history and first-hand insights into the legacy of Oskar Schlemmer with new audiences internationally.</p><p>In collaboration with the National Gallery of Zimbabwe Harare Conversations<br>This is an in-person event and will not be available online</p>",
+    "images": [
+      {
+        "src": "/images/harare-lecture-flyer-1000.webp",
+        "srcset": "/images/harare-lecture-flyer-600.webp 600w, /images/harare-lecture-flyer-1000.webp 1000w, /images/harare-lecture-flyer-1600.webp 1600w",
+        "href": "/images/harare-lecture-flyer-1600.webp",
+        "alt": "Lecture flyer: Oskar Schlemmer — The Dancing Artist + The Bauhaus. Guest lecture by C. Raman Schlemmer, 27 November 2026, 10–13 o'clock, National Gallery of Zimbabwe, 20 Julius Nyerere Way, Harare. Harare Conversations.",
+        "width": "1000",
+        "height": "1414"
+      }
+    ],
+    "detailLinks": []
   },
   {
     "titleHtml": "<p class=\"schlemmer-text news\"><span class=\"highlight\"><strong>Continuing the Vision: The Schlemmer Estate and Its Global Reemergence<br> <br></strong></span>This autumn 2025, significant works of art by Oskar Schlemmer will be offered at auction, including in New York, Berlin, Munich, and Vienna. See reproductions of a selection of highlights. The estimates reflect careful and responsible valuation, and the selections offered testify to the sustained importance of his œuvre.<br>‍<br>For several of these works, C. Raman Schlemmer has contributed provenance verification, literature references, contextual research, and updated or assigned new Catalogue Raisonné numbers.<br>‍<br>After a prolonged period of uncertainty, this autumn marks a welcome stabilisation. The availability of such significant works from important private family collections signals renewed confidence following the thoughtful legal resolution of the estate in a German court in December 2024. Within this process, C. Raman Schlemmer was recognised by the court as the sole heir of Tut Schlemmer.<br>‍<br>The upcoming auctions mark a constructive continuation, affirming the contributions of Tut Schlemmer and U. Jaïna Schlemmer, as well as C. Raman Schlemmer’s enduring, resilient commitment to opening this work to wider international audiences — guided by clarity, integrity, scholarship, renewed public access, and strengthened custodianship of Oskar Schlemmer’s artistic legacy.<br><br>© 2025 C. Raman Schlemmer ® All Rights Reserved.<br>‍<br></p>",

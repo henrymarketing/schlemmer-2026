@@ -49,10 +49,14 @@ await check('filter chips', async () => {
   assert.match(p.url(), /kind=Exhibition/);
 });
 await check('lightbox gallery', async () => {
-  await p.locator('.entry--lead img[data-lightbox]').first().click();
-  assert.equal(await p.textContent('.lb__count'), '1 / 3');
+  await p.click('.chip[data-kind=""]'); // clear the filter left by the previous check
+  // first entry with several images (the lead entry may have just one)
+  const gallery = p.locator('[data-gallery]:visible:has(figure:nth-of-type(2) img[data-lightbox])').first();
+  const n = await gallery.locator('img[data-lightbox]').count();
+  await gallery.locator('img[data-lightbox]').first().click();
+  assert.equal(await p.textContent('.lb__count'), `1 / ${n}`);
   await p.keyboard.press('ArrowRight');
-  assert.equal(await p.textContent('.lb__count'), '2 / 3');
+  assert.equal(await p.textContent('.lb__count'), `2 / ${n}`);
   await p.keyboard.press('Escape');
 });
 await check('timeline ruler click jumps to year', async () => {

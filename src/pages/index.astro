@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import HomeCarousel from '../components/HomeCarousel.astro';
+import communique from '../data/communique.json';
+import slides from '../data/home-slides.json';
 import triadic from '../data/timelines/triadic-ballet.json';
 
 const triadicImg = triadic.entries.find((e) => e.image)!.image!;
@@ -17,67 +20,112 @@ const sections = [
   { href: '/remember', label: 'We Remember' },
   { href: '/authentication', label: 'Authentication' },
 ];
+
+/**
+ * Front-page hero. A Communiqué entry with `featureUntil: "YYYY-MM-DD"` takes the
+ * hero up to and including that day; otherwise the works carousel is shown.
+ * Entries already expired at build time are left out; the inline script below
+ * retires the rest on the visitor's own date, so no redeploy is needed.
+ */
+type Feature = (typeof communique)[number] & {
+  slug?: string;
+  place?: string;
+  summary?: string;
+  ogImage?: string;
+  featureUntil?: string;
+};
+const today = new Date().toISOString().slice(0, 10);
+const featured = (communique as Feature[]).filter((e) => e.featureUntil && e.featureUntil >= today);
+const first = featured[0];
+const latest = (communique as Feature[]).filter((e) => e.year && !featured.includes(e)).slice(0, 2);
+const heroImg = (e: Feature) => e.images[0] as Record<string, string> | undefined;
+const entryHref = (e: Feature) => (e.slug ? `/communique#${e.slug}` : '/communique');
 ---
 
 <Layout
   title="Oskar Schlemmer"
-  description="A lecture by C. Raman Schlemmer on Oskar Schlemmer — artist, choreographer and Bauhaus Master — at the National Gallery of Zimbabwe, Harare, 27 November 2026."
-  ogImage="/images/harare-lecture-flyer-og.jpg"
+  description={first?.summary}
+  ogImage={first?.ogImage}
   currentPath="/"
 >
   <main class="hero">
-    <div class="hero__inner">
+    <h1 class="hero__site-title">Oskar Schlemmer</h1>
 
-      <div class="hero__images">
-        <a href="/images/harare-lecture-flyer-1600.webp" target="_blank" rel="noopener" class="hero__flyer-link">
-          <img
-            src="/images/harare-lecture-flyer-1000.webp"
-            srcset="/images/harare-lecture-flyer-600.webp 600w, /images/harare-lecture-flyer-1000.webp 1000w, /images/harare-lecture-flyer-1600.webp 1600w"
-            sizes="(max-width: 767px) 90vw, 420px"
-            alt="Lecture flyer: Oskar Schlemmer — The Dancing Artist + The Bauhaus. Guest lecture by C. Raman Schlemmer, 27 November 2026, 10–13 o'clock, National Gallery of Zimbabwe, 20 Julius Nyerere Way, Harare. Harare Conversations."
-            class="hero__flyer"
-            width="1000"
-            height="1414"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </a>
-      </div>
+    {featured.map((e, i) => {
+      const img = heroImg(e);
+      return (
+        <article class="hero__inner" data-feature data-until={e.featureUntil} hidden={i > 0}>
+          {img && (
+            <div class="hero__images">
+              <a href={img.href ?? img.src} target="_blank" rel="noopener" class="hero__flyer-link">
+                <img
+                  src={img.src}
+                  srcset={img.srcset}
+                  sizes="(max-width: 767px) 90vw, 420px"
+                  alt={img.alt ?? ''}
+                  class="hero__flyer"
+                  width={img.width}
+                  height={img.height}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                />
+              </a>
+            </div>
+          )}
+          <div class="hero__text">
+            <p class="hero__date">{[e.dateText, e.place].filter(Boolean).join(' · ')}</p>
+            <h2 class="hero__heading">{e.title}</h2>
+            <div class="hero__body" set:html={e.bodyHtml || e.metaHtml} />
+            <a href={entryHref(e)} class="hero__link">Communiqué <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      );
+    })}
 
-      <div class="hero__text">
-        <p class="hero__date">27 November 2026 &middot; National Gallery of Zimbabwe, Harare</p>
-        <h1 class="hero__heading">
-          Oskar Schlemmer Lecture 2026
-        </h1>
-        <p class="hero__body">
-          A lecture by C.&nbsp;Raman Schlemmer at the National Gallery of Zimbabwe, Harare, on
-          27&nbsp;November&nbsp;2026.
-        </p>
-        <p class="hero__body">
-          Possibly the first lecture in Africa devoted to the life and work
-          of Oskar Schlemmer, the artist, choreographer and Bauhaus Master.
-        </p>
-        <p class="hero__body">
-          Conceived as a personal educational contribution to students, artists and the wider cultural
-          community in Zimbabwe, this initiative is offered by C.&nbsp;Raman Schlemmer in the spirit of
-          sharing knowledge, oral history and first-hand insights into the legacy of Oskar Schlemmer
-          with new audiences internationally.
-        </p>
-        <p class="hero__note">
-          In collaboration with the National Gallery of Zimbabwe Harare Conversations<br>
-          This is an in-person event and will not be available online
-        </p>
-      </div>
-
+    <div data-home-default hidden={featured.length > 0}>
+      <HomeCarousel slides={slides} />
     </div>
+
+    {featured.length > 0 && (
+      <script is:inline>
+        (() => {
+          const d = new Date();
+          const today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+          const live = [...document.querySelectorAll('[data-feature]')].filter((el) => el.dataset.until >= today);
+          document.querySelectorAll('[data-feature]').forEach((el) => (el.hidden = el !== live[0]));
+          document.querySelector('[data-home-default]').hidden = live.length > 0;
+          document.documentElement.toggleAttribute('data-home-featured', live.length > 0);
+        })();
+      </script>
+    )}
 
     <div class="hero__more">
       <div class="hero__ctas">
-        <a href="/slideshow" class="hero__btn">› View Works</a>
+        <a href="/slideshow" class="hero__btn hero__btn--works">› View Works</a>
         <a href="https://mint.schlemmer.org" target="_blank" rel="noopener noreferrer" class="hero__btn hero__btn--outline">› Mint a Bauhaus Signet</a>
       </div>
     </div>
   </main>
+
+  {latest.length > 0 && (
+    <section class="latest" aria-labelledby="latest-h">
+      <div class="latest__head">
+        <h2 class="explore__label" id="latest-h">Latest from Communiqué</h2>
+        <a href="/communique" class="latest__all">All news <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="latest__list" role="list">
+        {latest.map((e) => (
+          <li>
+            <a href={entryHref(e)}>
+              <span class="latest__date num">{e.dateText}</span>
+              <span class="latest__kind">{e.kind}</span>
+              <span class="latest__title">{e.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
 
   <section class="explore" aria-labelledby="explore-h">
     <div class="explore__inner">
@@ -108,10 +156,32 @@ const sections = [
 <style>
   .hero {
     background: #000;
-    min-height: calc(100vh - 5rem);
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+
+  /* a featured entry fills the first screen; the carousel sets its own height */
+  .hero:has([data-feature]:not([hidden])) {
+    min-height: calc(100vh - 5rem);
+  }
+
+  .hero [hidden] {
+    display: none;
+  }
+
+  .hero__site-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* the carousel already is the works view */
+  .hero:not(:has([data-feature]:not([hidden]))) .hero__btn--works {
+    display: none;
   }
 
   .hero__inner {
@@ -171,17 +241,31 @@ const sections = [
     font-size: 0.9rem;
     line-height: 1.8;
     color: #fff;
-    margin: 0 0 1rem;
     max-width: 46ch;
   }
 
-  .hero__note {
-    font-size: 0.8rem;
-    line-height: 1.7;
-    letter-spacing: 0.02em;
+  .hero__body :global(p) {
+    margin: 0 0 1rem;
+  }
+
+  .hero__body :global(a) {
+    color: inherit;
+  }
+
+  .hero__link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: #fff;
-    margin: 0 0 2rem;
-    max-width: 52ch;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 5px;
+  }
+
+  .hero__link:hover {
+    text-decoration-color: #fff;
   }
 
   /* ─── Separate links below the news entry ── */
@@ -234,6 +318,73 @@ const sections = [
     letter-spacing: 0.06em;
     color: rgba(255, 255, 255, 0.5);
     margin: 0;
+  }
+
+  /* ─── Latest from Communiqué ─────────────── */
+  .latest {
+    background: #000;
+    font-family: var(--font);
+    max-width: calc(1100px - 6rem);
+    width: calc(100% - 6rem);
+    margin: 0 auto;
+    padding: 0 0 4.5rem;
+  }
+
+  .latest__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .latest__all {
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+
+  .latest__all:hover {
+    color: #fff;
+  }
+
+  .latest__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .latest__list a {
+    display: grid;
+    grid-template-columns: 11rem 7rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .latest__list a:hover .latest__title {
+    color: #fff;
+  }
+
+  .latest__date {
+    font-size: var(--text-sm);
+  }
+
+  .latest__kind {
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+  }
+
+  .latest__title {
+    font-size: var(--text-md);
+    color: var(--ink);
+    transition: color 0.2s;
   }
 
   /* ─── Explore ───────────────────────────── */
@@ -397,8 +548,14 @@ const sections = [
       max-width: none;
     }
 
-    .explore__inner {
+    .explore__inner,
+    .latest {
       width: calc(100% - 2.5rem);
+    }
+
+    .latest__list a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
     }
 
     .sections {
