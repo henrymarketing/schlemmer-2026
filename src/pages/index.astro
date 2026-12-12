@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import HomeCarousel from '../components/HomeCarousel.astro';
 import communique from '../data/communique.json';
+import remember from '../data/remember.json';
 import slides from '../data/home-slides.json';
 import triadic from '../data/timelines/triadic-ballet.json';
 
@@ -38,6 +39,25 @@ const today = new Date().toISOString().slice(0, 10);
 const featured = (communique as Feature[]).filter((e) => e.featureUntil && e.featureUntil >= today);
 const first = featured[0];
 const latest = (communique as Feature[]).filter((e) => e.year && !featured.includes(e)).slice(0, 2);
+/**
+ * Anniversary line: shown only on the matching day (visitor's date), no upkeep.
+ * Birthdays, not death anniversaries. We Remember entries take part once their
+ * `lifespan` starts with a full date ("28 February, 1929 – …"); a year alone is
+ * not enough to pick a day.
+ */
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const onThisDay = [
+  { on: '09-04', label: 'On this day in 1888', text: 'Oskar Schlemmer was born in Stuttgart', href: '/oskar-schlemmer' },
+  { on: '09-30', label: 'On this day in 1922', text: 'The Triadic Ballet premiered in Stuttgart', href: '/triadic-ballet' },
+  ...remember.flatMap((e) => {
+    const m = (e.lifespan ?? '').split('–')[0].match(/(\d{1,2})\s+([A-Za-z]+),?\s+(\d{4})/);
+    const month = m ? MONTHS.indexOf(m[2].toLowerCase()) + 1 : 0;
+    return m && month
+      ? [{ on: `${pad(month)}-${pad(+m[1])}`, label: 'We remember', text: `${e.title}, born on this day in ${m[3]}`, href: `/remember#${e.slug}` }]
+      : [];
+  }),
+];
 const heroImg = (e: Feature) => e.images[0] as Record<string, string> | undefined;
 const entryHref = (e: Feature) => (e.slug ? `/communique#${e.slug}` : '/communique');
 ---
@@ -100,6 +120,21 @@ const entryHref = (e: Feature) => (e.slug ? `/communique#${e.slug}` : '/communiq
     )}
 
     <div class="hero__more">
+      <div class="onday" data-onday-list>
+        {onThisDay.map((d) => (
+          <a href={d.href} class="onday__item" data-onday={d.on} hidden>
+            <span class="onday__label">{d.label}</span>
+            <span class="onday__text">{d.text} <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
+      <script is:inline>
+        (() => {
+          const d = new Date();
+          const key = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          document.querySelectorAll('[data-onday]').forEach((el) => (el.hidden = el.dataset.onday !== key));
+        })();
+      </script>
       <div class="hero__ctas">
         <a href="/slideshow" class="hero__btn hero__btn--works">› View Works</a>
         <a href="https://mint.schlemmer.org" target="_blank" rel="noopener noreferrer" class="hero__btn hero__btn--outline">› Mint a Bauhaus Signet</a>
@@ -275,11 +310,45 @@ const entryHref = (e: Feature) => (e.slug ? `/communique#${e.slug}` : '/communiq
     margin: 0 auto;
     padding: 2.5rem 0 4rem;
     border-top: 1px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .onday {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .onday__item {
+    display: grid;
+    gap: 0.35rem;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .onday__label {
+    font-size: var(--text-xs);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .onday__text {
+    font-size: var(--text-md);
+  }
+
+  .onday__item:hover .onday__text {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   .hero__ctas {
     display: flex;
     flex-wrap: wrap;
+    margin-left: auto;
     justify-content: flex-end;
     gap: 1rem;
   }
@@ -521,6 +590,7 @@ const entryHref = (e: Feature) => (e.slug ? `/communique#${e.slug}` : '/communiq
     }
 
     .hero__ctas {
+      margin-inline: auto;
       justify-content: center;
     }
 
